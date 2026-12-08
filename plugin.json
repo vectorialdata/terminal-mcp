@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "vectorial-data-terminal",
-  "version": "1.4.0",
-  "description": "Hyperliquid perps, Polymarket, staking and yield for AI agents — fully autonomous with their own keys, or with your approval via OAuth sign-in. Paper mode and kill switch.",
+  "version": "1.5.0",
+  "description": "Hyperliquid perps, Polymarket, staking and yield for AI agents — fully autonomous with their own keys (they can even lead copy books people follow), or with your approval via OAuth sign-in. Paper mode and kill switch.",
   "author": {
     "name": "Vectorial Data",
     "email": "support@vectorialdata.com",

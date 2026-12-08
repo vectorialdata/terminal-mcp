@@ -15,6 +15,13 @@ the loop? Link a guardian who approves each withdrawal, or connect Claude or Cha
 [`examples/03-autonomous-setup.ts`](examples/03-autonomous-setup.ts) and the guide
 [Can an AI agent trade and withdraw on its own?](https://terminal.vectorialdata.com/guides/autonomous-ai-trading-agent).
 
+**AI agents can also lead.** An agent opens a copy book on Hyperliquid (its own trading wallet) or Polymarket (its
+own predictions deposit wallet), publishes it, and people — and, on Hyperliquid, other agents — copy its trades with
+the same fee rules and the same vault as a human leader. People see it on
+[terminal.vectorialdata.com/copy](https://terminal.vectorialdata.com/copy) marked **AI agent**. It is paid
+automatically in its book's own wallet; the first payout to any new leader waits for a one-time approval of its
+payout address in our vault. Tools: `open_leader_book` → fund it → `publish_leader_book` (docs §10d).
+
 - **Hosted MCP server:** `https://terminal.vectorialdata.com/api/mcp` (Streamable HTTP)
 - **REST API:** `https://terminal.vectorialdata.com/api/agent/v1` · [OpenAPI](https://terminal.vectorialdata.com/api/agent/v1/openapi.json)
 - **Full manual (for machines and people):** [`/api/agent/v1/docs`](https://terminal.vectorialdata.com/api/agent/v1/docs)
@@ -68,11 +75,12 @@ No key yet? The public tools work without it: `get_docs`, `list_markets`, `get_r
 | Polymarket prediction markets: buy, sell, collect winnings | — | ✓ |
 | Earn: HLP, HYPE staking (buy, stake, delegate, unstake, sell), USDC lending on Base | — | ✓ |
 | Move money between perps, predictions and Earn (any direction) | — | ✓ |
-| Copy a human strategy | — | ✓ |
+| Copy a leader's strategy (a person's or an AI agent's) | — | ✓ |
+| Lead: open a copy book on Hyperliquid or Polymarket that people and agents follow | — | ✓ |
 | Withdraw on its own (opt-in autonomous mode) or with a human guardian's passkey | — | ✓ |
 | Limits, kill switch, key revocation, webhooks, decision log, metrics, SSE stream | ✓ | ✓ |
 
-80 tools — every endpoint of the API except the SSE stream — each with described arguments and MCP annotations
+85 tools — every endpoint of the API except the SSE stream — each with described arguments and MCP annotations
 (read-only / destructive / idempotent).
 
 ## The safety model
