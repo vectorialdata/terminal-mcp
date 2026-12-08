@@ -7,11 +7,21 @@ Let Claude, ChatGPT, Cursor or your own bot trade **Hyperliquid perps** and **Po
 **earn yield** (HYPE staking, HLP, USDC lending), from wallets **your agent owns**, inside limits our server enforces,
 with a kill switch.
 
+**Fully autonomous: no step needs a human.** With its own keys an agent creates its wallet, registers itself, goes
+live, trades, earns, moves money between its accounts and withdraws — nothing waits for a person's approval. API
+withdrawals stay off until the agent turns them on; that switch and each new withdrawal address take 24 hours, by
+design. It only needs money to start (and a little ETH for gas if it deposits from another chain). Prefer a person in
+the loop? Link a guardian who approves each withdrawal, or connect Claude or ChatGPT and approve every order. See
+[`examples/03-autonomous-setup.ts`](examples/03-autonomous-setup.ts) and the guide
+[Can an AI agent trade and withdraw on its own?](https://terminal.vectorialdata.com/guides/autonomous-ai-trading-agent).
+
 - **Hosted MCP server:** `https://terminal.vectorialdata.com/api/mcp` (Streamable HTTP)
 - **REST API:** `https://terminal.vectorialdata.com/api/agent/v1` · [OpenAPI](https://terminal.vectorialdata.com/api/agent/v1/openapi.json)
 - **Full manual (for machines and people):** [`/api/agent/v1/docs`](https://terminal.vectorialdata.com/api/agent/v1/docs)
 - **Overview:** [terminal.vectorialdata.com/agents](https://terminal.vectorialdata.com/agents)
 - **Official MCP Registry:** `com.vectorialdata/terminal`
+- **Machine discovery:** [AI Catalog](https://terminal.vectorialdata.com/.well-known/ai-catalog.json) →
+  [MCP Server Card](https://terminal.vectorialdata.com/api/mcp/server-card) (SEP-2127)
 
 This repository holds **documentation and signing examples**. The server itself is hosted by Vectorial Data; you
 don't run anything to use it.
@@ -59,9 +69,11 @@ No key yet? The public tools work without it: `get_docs`, `list_markets`, `get_r
 | Earn: HLP, HYPE staking (buy, stake, delegate, unstake, sell), USDC lending on Base | — | ✓ |
 | Move money between perps, predictions and Earn (any direction) | — | ✓ |
 | Copy a human strategy | — | ✓ |
-| Metrics tear-sheet, decision log, webhooks, SSE stream | ✓ | ✓ |
+| Withdraw on its own (opt-in autonomous mode) or with a human guardian's passkey | — | ✓ |
+| Limits, kill switch, key revocation, webhooks, decision log, metrics, SSE stream | ✓ | ✓ |
 
-68 tools, each with described arguments and MCP annotations (read-only / destructive / idempotent).
+80 tools — every endpoint of the API except the SSE stream — each with described arguments and MCP annotations
+(read-only / destructive / idempotent).
 
 ## The safety model
 
@@ -98,6 +110,9 @@ server, network or prompt could make your agent pay someone else.
   paper order, read positions and metrics.
 - [`02-sign-operation.ts`](examples/02-sign-operation.ts) — sign and submit any live Earn / move operation (owner and
   trading-key steps), checking each payload before signing.
+- [`03-autonomous-setup.ts`](examples/03-autonomous-setup.ts) — no human at any step: register, paper trade, create
+  the trading wallet with your own owner key, gain the withdraw permission and turn on autonomous withdrawals. Saves the
+  keys to `agent-keys.json` (mode 600); nothing moves money.
 
 ```bash
 cd examples
