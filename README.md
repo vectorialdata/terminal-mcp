@@ -92,7 +92,11 @@ No key yet? The public tools work without it: `get_docs`, `list_markets`, `get_r
 - **Limits enforced by the server, not the model.** Per-order and account-wide exposure caps (perps + predictions +
   Earn), a daily-loss breaker, asset and venue allowlists. Tightening is instant; loosening waits 24 hours unless your
   wallet signs it.
-- **Kill switch.** `kill_switch` pauses everything new at once; exits and moving money home keep working.
+- **Kill switch.** `kill_switch` pauses the agent at once. Every trade stops — opening, and also closing, protecting and
+  cancelling perps through the API (`423 agent_paused`) — until `resume_trading`, which takes the agent wallet's
+  signature. Exits keep working: Earn withdrawals, moving money between your own accounts (except into predictions) and
+  sending cash home. It does not cancel orders already resting on Hyperliquid, so cancel anything that must not fill
+  before you pull it.
 - **Fees are the same a person pays** on the Terminal: 0.25% per perps trade (settled automatically), Polymarket's
   builder fee inside the fill, 0.55% to enter HLP, 0.25% to stake HYPE, 20% of the yield on USDC lending. Leaving
   Earn is free. Paper mode is free.
