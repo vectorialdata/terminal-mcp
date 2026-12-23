@@ -1,4 +1,4 @@
-// The checks behind examples 02, 04 and 05: what to verify BEFORE your keys sign anything our server prepared.
+// The checks behind examples 01 to 05: what to verify BEFORE your keys sign anything our server prepared.
 //
 // THE RULE: assume the server, the network or the prompt is compromised. So nothing here trusts the answer:
 //
@@ -117,8 +117,9 @@ const HL_USDC_TOKEN = "USDC:0x6d1e7cde53ba9467b783cb7c530ce054";
 const TERMINAL_BUILDER = "0xea8e8fedb3103af32c991cbd81c759af10c3f5be";
 /** The Terminal's builder code on Polymarket: it credits us the volume and changes the address its bridge answers with. */
 const TERMINAL_POLYMARKET_CODE = "0x98dd9cb03ac46854c3b36e3c005cf68d2323780591dc1806962c509df23e4e90";
-/** Builder fee ceilings in Hyperliquid's units (tenths of a basis point): 0.10% on perps, 1% on spot. */
-const MAX_BUILDER_FEE = { perps: 100, spot: 1000 } as const;
+/** Builder fee ceilings in Hyperliquid's units (tenths of a basis point), equal to what /fees publishes: 0.10% on perps,
+ *  0.20% on spot sales (Hyperliquid charges no builder fee on spot purchases). */
+const MAX_BUILDER_FEE = { perps: 100, spot: 200 } as const;
 
 const ERC20 = parseAbi(["function approve(address spender, uint256 amount)", "function transfer(address to, uint256 amount)"]);
 const VAULT = parseAbi(["function deposit(uint256 assets, address onBehalf)", "function withdraw(uint256 assets, address receiver, address owner)"]);
@@ -230,7 +231,7 @@ function freshNonce(x: unknown, now: number, minutes = 10): number {
 // ─── READING A STEP ─────────────────────────────────────────────────────────
 
 /** A step, read and proven to be exactly what it says. `name` is what the plan of an operation matches. */
-type Read = { name: string; fields: Obj; toSign: ToSign };
+type Read = { name: string; fields: Obj; toSign: ToSign; nonce?: number };
 
 function readOwner(payload_b64: string, mine: Mine, now: number): Read {
   const bytes = Buffer.from(payload_b64, "base64");
@@ -262,8 +263,7 @@ function readOwner(payload_b64: string, mine: Mine, now: number): Read {
     same(td.types, { EIP712Domain: EIP712_DOMAIN, [primary]: fields }, "types");
     const message = exact(td.message, "message", fields.map((x) => x.name));
     same(message.hyperliquidChain, "Mainnet", "hyperliquidChain");
-    freshNonce(message.nonce, now);
-    return { name, fields: message, toSign };
+    return { name, fields: message, toSign, nonce: freshNonce(message.nonce, now) };
   }
 
   if (body.method === "eth_sendTransaction") {
@@ -379,10 +379,11 @@ function rebuildKind(t: unknown): Obj {
 function readTrading(s: TradingStep, now: number): Read {
   if (s.l1_action === undefined || s.nonce === undefined) refuse("a trading-key step without its readable action (l1_action, nonce): there is no way to know what it does");
   const action = rebuildAction(s.l1_action);
-  const typedData = agentTypedData(action, freshNonce(s.nonce, now));
+  const nonce = freshNonce(s.nonce, now);
+  const typedData = agentTypedData(action, nonce);
   const got = exact(s.typed_data, "typed_data", ["domain", "types", "primaryType", "message"]);
   same(got, typedData, "typed_data (the hash of the action shown)");
-  return { name: String(action.type), fields: action, toSign: { signer: "trading_key", typedData } };
+  return { name: String(action.type), fields: action, toSign: { signer: "trading_key", typedData }, nonce };
 }
 
 // ─── WHAT EACH OPERATION IS ALLOWED TO BE ───────────────────────────────────
@@ -545,6 +546,14 @@ function planOf(asked: Asked, mine: Mine): Expected[] {
 }
 
 function follow(plan: Expected[], steps: Read[]): ToSign[] {
+  // Hyperliquid takes each signer's nonce once: with the same one on two steps, the second is dropped (a stop-loss, say).
+  const used = new Set<string>();
+  for (const s of steps) {
+    if (s.nonce === undefined) continue;
+    const id = `${s.toSign.signer} ${s.nonce}`;
+    if (used.has(id)) refuse(`nonce ${s.nonce} twice: Hyperliquid would drop the second step`);
+    used.add(id);
+  }
   let i = 0;
   for (const want of plan) {
     const got = steps[i];
@@ -573,6 +582,64 @@ export function polymarketDepositWallet(agentWallet: string): string {
   return getCreate2Address({ from: factory, salt: keccak256(args), bytecodeHash: keccak256(code) }).toLowerCase();
 }
 
+// ─── THE TEXTS YOUR AGENT WALLET SIGNS ──────────────────────────────────────
+
+const TEXTS = {
+  register: ["Agent Registration", [
+    "Signing this message registers this wallet as an agent account and",
+    "issues API keys with these permissions: read, trade.",
+    "It authorizes NO withdrawals and no movement of funds off the platform.",
+  ]],
+  enable_copy: ["Enable Copy Trading", [
+    "Signing this message grants your API keys the `copy` permission: they",
+    "will be able to mirror another account's trades using YOUR funds,",
+    "automatically and without a further signature per trade.",
+    "It grants NO withdrawal permission.",
+  ]],
+  enable_withdraw: ["Enable Withdrawals", [
+    "Signing this message grants your API keys the ability to WITHDRAW",
+    "funds. Withdrawals still require a matured allowlist and your limits.",
+    "Those keys can also change this account's withdrawal settings: mode,",
+    "guardian, destination allowlist and withdrawal limits.",
+  ]],
+} as const;
+/** The two texts that name the OWNER of a wallet: whoever holds that key controls its money. */
+const OWNER_TEXTS = {
+  trading_owner: ["Trading", "trading", ["Our signer on it can only pay trading fees to our treasury and approve our", "builder fee. Sign only if YOU generated that key."]],
+  copy_owner: ["Copy", "copy", ["Sign only if YOU generated that key. It grants us NO withdrawal permission."]],
+} as const;
+/** What you asked for when the answer was a `message` to sign with your AGENT wallet. For `trading_owner` (POST
+ *  /trading/wallet) and `copy_owner` (POST /copy/wallet) give the SHA-256 of YOUR owner public key (SPKI, DER), worked out
+ *  from the key you generated. */
+export type AskedText = { text: keyof typeof TEXTS } | { text: keyof typeof OWNER_TEXTS; owner_key_fingerprint: string };
+
+/** One signature of your agent wallet can open withdrawals or name the owner of your trading wallet, so a text is never
+ *  signed because it arrived. This builds the one you asked for and returns it, or throws `Refused` if the server sent any
+ *  other. Any text not listed here is refused: read it yourself before you sign it. */
+export function checkText(asked: AskedText, agentWallet: string, answer: { nonce?: unknown; message?: unknown }, now = Date.now()): string {
+  let title: string;
+  let lines: readonly string[];
+  if (asked.text === "trading_owner" || asked.text === "copy_owner") {
+    if (!/^[0-9a-f]{64}$/.test(asked.owner_key_fingerprint)) refuse("your owner_key_fingerprint is missing or malformed");
+    const [name, kind, end] = OWNER_TEXTS[asked.text];
+    title = `Bind ${name} Wallet Owner Key`;
+    lines = [
+      `Signing this message creates this account's ${kind} wallet and makes the`,
+      `P-256 key with SHA-256 fingerprint ${asked.owner_key_fingerprint} its OWNER.`,
+      "Whoever holds that key controls the wallet and every dollar sent to it.",
+      ...end,
+    ];
+  } else [title, lines] = Object.hasOwn(TEXTS, asked.text) ? TEXTS[asked.text] : refuse(`text "${String(asked.text)}" in your request`);
+  const { nonce, message } = answer;
+  if (typeof nonce !== "string" || !/^[0-9a-f]{32}$/.test(nonce)) refuse("the nonce of the text is malformed");
+  if (typeof message !== "string") refuse("there is no text to sign");
+  const issuedAt = /^Issued At: (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z)$/m.exec(message)?.[1] ?? refuse("the text has no date");
+  if (!(Math.abs(Date.parse(issuedAt) - now) <= 10 * 60_000)) refuse(`the text is from ${issuedAt}`);
+  const mine = [`VectorialData Terminal — ${title}`, "", `Wallet: ${address(agentWallet, "your agent wallet")}`, `Nonce: ${nonce}`, `Issued At: ${issuedAt}`, "", ...lines].join("\n");
+  if (message !== mine) refuse(`the text is not the one for "${asked.text}"`);
+  return mine;
+}
+
 // ─── THE DOORS ──────────────────────────────────────────────────────────────
 
 /** Checks a whole prepared Earn / move operation. Returns what to sign, in order, or throws `Refused`. All or nothing:
@@ -590,6 +657,10 @@ function priceRounding(price: number, szDecimals: number, decimals: 6 | 8 = 6): 
   return (10 ** (Math.floor(Math.log10(price)) - 4) + 10 ** (szDecimals - decimals)) / 2 + price * EPS;
 }
 const sizeRounding = (szDecimals: number) => 10 ** -szDecimals / 2;
+/** Closing or protecting for LESS than you asked is as bad as for more: you would believe you are out, or covered. */
+function wholeSize(got: number, size: number, szDecimals: number, what: string): void {
+  if (!(Math.abs(got - size) <= sizeRounding(szDecimals) + size * EPS)) refuse(`${what} is ${got}, you asked for ${size}`);
+}
 
 /** A stop-loss or take-profit: closes only, at the trigger you chose, for the size you chose. */
 function checkTrigger(x: Obj, want: { asset: number; sz_decimals: number; isBuy: boolean; kind: "sl" | "tp"; at: number; size: (s: number) => void }): void {
@@ -608,7 +679,8 @@ const exitsOf = (a: { sl?: number; tp?: number }): Array<["sl" | "tp", number]> 
 
 /** Checks the `actions` of a live perps order (POST /orders/prepare, or /positions/close with `reduce_only: true`). Same
  *  contract as above: what to sign, in order, or `Refused`. If you sent `risk` instead of `size`, its stop IS a stop-loss:
- *  put `sl: stop_price` here, and as `size` the most you accept: usd / |your own price − stop_price|, plus a little. */
+ *  put `sl: stop_price` here, and as `size` the most you accept: usd / |your own price − stop_price|, plus a little. With
+ *  `reduce_only: true` the size must be the whole one you asked for: closing less would leave you exposed. */
 export function checkOrder(asked: AskedOrder, actions: TradingStep[], now = Date.now()): TradingSignature[] {
   const isBuy = oneOf(asked.side, ["buy", "sell"], "side") === "buy";
   oneOf(asked.type, ["market", "limit"], "type");
@@ -631,7 +703,8 @@ export function checkOrder(asked: AskedOrder, actions: TradingStep[], now = Date
       const price = decimal(entry.p, "price");
       const slack = priceRounding(worst, asked.sz_decimals);
       if (isBuy ? price > worst + slack : price < worst - slack) refuse(`price is ${price}, worse than your ${worst}`);
-      atMost(decimal(entry.s, "size"), size + sizeRounding(asked.sz_decimals), "size");
+      if (asked.reduce_only) wholeSize(decimal(entry.s, "size"), size, asked.sz_decimals, "size");
+      else atMost(decimal(entry.s, "size"), size + sizeRounding(asked.sz_decimals), "size");
       builderOk(m.builder, "perps");
       exits.forEach(([kind, at], i) =>
         checkTrigger(children[i]!, { asset: asked.asset, sz_decimals: asked.sz_decimals, isBuy: !isBuy, kind, at, size: (s) => same(s, Number(entry.s), `${kind} size`) }));
@@ -655,7 +728,7 @@ export function checkProtection(asked: AskedProtection, actions: TradingStep[], 
       ids.add(id);
       same(m.grouping, "na", "grouping");
       builderOk(m.builder, "perps");
-      checkTrigger(orders[0]!, { asset: asked.asset, sz_decimals: asked.sz_decimals, isBuy: asked.position_side === "short", kind, at, size: (s) => atMost(s, size + sizeRounding(asked.sz_decimals), `${kind} size`) });
+      checkTrigger(orders[0]!, { asset: asked.asset, sz_decimals: asked.sz_decimals, isBuy: asked.position_side === "short", kind, at, size: (s) => wholeSize(s, size, asked.sz_decimals, `${kind} size`) });
     },
   }));
   return signTrading(plan, actions, now);

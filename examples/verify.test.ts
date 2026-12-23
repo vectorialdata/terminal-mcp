@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { decodeFunctionData, encodeFunctionData, hashTypedData, parseAbi, type Hex } from "viem";
-import { agentTypedData, bridgeQuestion, canonical, checkOperation, checkOrder, checkPredictionsExit, checkProtection, checkWithdrawal, polymarketDepositWallet, Refused, type Asked, type AskedExit, type AskedOrder, type Mine, type Step } from "./verify.js";
+import { agentTypedData, bridgeQuestion, canonical, checkOperation, checkOrder, checkPredictionsExit, checkProtection, checkText, checkWithdrawal, polymarketDepositWallet, Refused, type Asked, type AskedExit, type AskedOrder, type Mine, type Step } from "./verify.js";
 
 type Obj = Record<string, any>;
 const data = JSON.parse(readFileSync(new URL("./fixtures/prepared.json", import.meta.url), "utf8")) as {
@@ -408,16 +408,86 @@ describe("the trading key never signs a hash it cannot read", () => {
   });
   it("a protection that opens instead of closing", () => {
     const [, sl] = order.actions[last]!.l1_action.orders;
-    const step = (o: Obj) => { const l1_action = { type: "order", orders: [o], grouping: "na" }; return { l1_action, nonce: order.now, typed_data: agentTypedData(l1_action, order.now) }; };
+    const step = (o: Obj, later = 0) => { const l1_action = { type: "order", orders: [o], grouping: "na" }; const nonce = order.now + later; return { l1_action, nonce, typed_data: agentTypedData(l1_action, nonce) }; };
     const asked = { asset: 0, sz_decimals: 5, position_side: "long", size: 0.01, sl: 95_000 } as const;
     assert.equal(checkProtection(asked, [step(sl)], order.now).length, 1);
     refused(() => checkProtection(asked, [step({ ...sl, r: false })], order.now));
     refused(() => checkProtection(asked, [step({ ...sl, b: true })], order.now));
     // Each trigger travels alone and may carry its own id; the same id on both could make Hyperliquid drop the second.
     const tp = { ...sl, p: "102900", t: { trigger: { isMarket: true, triggerPx: "105000", tpsl: "tp" } } };
-    const both = (c1: string, c2: string) => [step({ ...sl, c: c1 }), step({ ...tp, c: c2 })];
+    const both = (c1: string, c2: string, later = 1) => [step({ ...sl, c: c1 }), step({ ...tp, c: c2 }, later)];
     const [one, two] = [`0x${"ab".repeat(16)}`, `0x${"cd".repeat(16)}`];
     assert.equal(checkProtection({ ...asked, tp: 105_000 }, both(one, two), order.now).length, 2);
     refused(() => checkProtection({ ...asked, tp: 105_000 }, both(one, one), order.now), /same client order id twice/);
+    refused(() => checkProtection({ ...asked, tp: 105_000 }, both(one, two, 0), order.now), /nonce \d+ twice/);
+    // Reported 2026-12-23: a stop for a crumb of the position passed, and you would believe you were covered.
+    for (const s of ["0.00001", "0.00999", "0.01001", "10"]) refused(() => checkProtection(asked, [step({ ...sl, s })], order.now), /sl size is .*, you asked for 0.01/);
+    refused(() => checkProtection({ ...asked, tp: 105_000 }, [step({ ...sl, c: one }), step({ ...tp, c: two, s: "0.00001" }, 1)], order.now), /tp size/);
+  });
+  it("a close for a crumb of your position", () => {
+    const close = (s: string) => { const l1_action = { type: "order", orders: [{ a: 0, b: false, p: "98000", s, r: true, t: { limit: { tif: "Ioc" } }, c: `0x${"ab".repeat(16)}` }], grouping: "na" }; return [{ l1_action, nonce: order.now, typed_data: agentTypedData(l1_action, order.now) }]; };
+    const asked = { asset: 0, sz_decimals: 5, side: "sell", type: "market", size: 0.01, worst_price: 98_000, reduce_only: true } as const;
+    assert.equal(checkOrder(asked, close("0.01"), order.now).length, 1);
+    for (const s of ["0.00001", "0.00999", "0.01001"]) refused(() => checkOrder(asked, close(s), order.now), /size is .*, you asked for 0.01/);
+  });
+  it("a builder fee above the published one: 0.20% on spot sales, 0.10% on perps", () => {
+    for (const name of ["sell HYPE", "sell all HYPE"]) {
+      const o = op(name);
+      const fee = (f: number) => o.steps.map((s) => forge(s, (a) => { a.builder.f = f; }) as Step);
+      assert.equal((o.steps[0] as Obj).l1_action.builder.f, 200);
+      assert.equal(checkOperation(o.asked, fee(200), mine, o.now).length, o.steps.length);
+      for (const f of [201, 1000]) refused(() => checkOperation(o.asked, fee(f), mine, o.now), /builder fee/);
+    }
+    refused(() => checkOrder(order.asked, order.actions.map((a) => (a.l1_action.type === "order" ? forge(a, (x) => { x.builder.f = 101; }) : a)) as never, order.now), /builder fee/);
+  });
+  it("two steps with the same nonce, whoever signs them", () => {
+    const repeated = operations.filter((o) => o.steps.filter((s) => s.signer === "owner" && read(s).body.method === "eth_signTypedData_v4").length > 1);
+    assert.ok(repeated.length > 0);
+    for (const { name } of repeated) {
+      const o = op(name);
+      const first = read(o.steps[0]!).body.params.typed_data.message.nonce;
+      const steps = o.steps.map((s) => (s.signer === "owner" ? tamper(s, (req) => { req.body.params.typed_data.message.nonce = first; }) : s));
+      refused(() => checkOperation(o.asked, steps, mine, o.now), /nonce \d+ twice/);
+    }
+  });
+});
+
+describe("the texts your agent wallet signs", () => {
+  const now = Date.parse("2026-12-23T20:00:00.000Z");
+  const nonce = "0123456789abcdef".repeat(2);
+  const fingerprint = "ab".repeat(32);
+  const agent = `0x${"11".repeat(20)}`;
+  const text = (title: string, lines: string[], wallet = agent, at = "2026-12-23T20:00:00.000Z", n = nonce) => ({ nonce, message: [`VectorialData Terminal — ${title}`, "", `Wallet: ${wallet}`, `Nonce: ${n}`, `Issued At: ${at}`, "", ...lines].join("\n") });
+  const REGISTER = ["Signing this message registers this wallet as an agent account and", "issues API keys with these permissions: read, trade.", "It authorizes NO withdrawals and no movement of funds off the platform."];
+  const WITHDRAW = ["Signing this message grants your API keys the ability to WITHDRAW", "funds. Withdrawals still require a matured allowlist and your limits.", "Those keys can also change this account's withdrawal settings: mode,", "guardian, destination allowlist and withdrawal limits."];
+  const owner = (f: string) => text("Bind Trading Wallet Owner Key", ["Signing this message creates this account's trading wallet and makes the", `P-256 key with SHA-256 fingerprint ${f} its OWNER.`, "Whoever holds that key controls the wallet and every dollar sent to it.", "Our signer on it can only pay trading fees to our treasury and approve our", "builder fee. Sign only if YOU generated that key."]);
+  const copyOwner = (f: string) => text("Bind Copy Wallet Owner Key", ["Signing this message creates this account's copy wallet and makes the", `P-256 key with SHA-256 fingerprint ${f} its OWNER.`, "Whoever holds that key controls the wallet and every dollar sent to it.", "Sign only if YOU generated that key. It grants us NO withdrawal permission."]);
+  const register = text("Agent Registration", REGISTER);
+  it("the ones you asked for pass, and what you sign is rebuilt here", () => {
+    assert.equal(checkText({ text: "register" }, agent, register, now), register.message);
+    assert.equal(checkText({ text: "enable_withdraw" }, agent.toUpperCase().replace("0X", "0x"), text("Enable Withdrawals", WITHDRAW), now), text("Enable Withdrawals", WITHDRAW).message);
+    assert.equal(checkText({ text: "trading_owner", owner_key_fingerprint: fingerprint }, agent, owner(fingerprint), now), owner(fingerprint).message);
+  });
+  it("another permission dressed as a registration is refused", () => {
+    refused(() => checkText({ text: "register" }, agent, text("Enable Withdrawals", WITHDRAW), now), /not the one for "register"/);
+    refused(() => checkText({ text: "register" }, agent, text("Agent Registration", WITHDRAW), now), /not the one/);
+    refused(() => checkText({ text: "register" }, agent, { nonce, message: `${register.message}\n${WITHDRAW.join("\n")}` }, now), /not the one/);
+  });
+  it("another owner key is refused, even if a separate field names yours", () =>
+    refused(() => checkText({ text: "trading_owner", owner_key_fingerprint: fingerprint }, agent, { ...owner("cd".repeat(32)), owner_key_fingerprint: fingerprint } as never, now), /not the one/));
+  it("the owner of your copy wallet: yours passes, another key or the other wallet does not", () => {
+    const asked = { text: "copy_owner", owner_key_fingerprint: fingerprint } as const;
+    assert.equal(checkText(asked, agent, copyOwner(fingerprint), now), copyOwner(fingerprint).message);
+    refused(() => checkText(asked, agent, copyOwner("cd".repeat(32)), now), /not the one/);
+    refused(() => checkText(asked, agent, owner(fingerprint), now), /not the one/);
+  });
+  it("another wallet, another nonce or an old date", () => {
+    refused(() => checkText({ text: "register" }, agent, text("Agent Registration", REGISTER, ATTACKER), now), /not the one/);
+    refused(() => checkText({ text: "register" }, agent, text("Agent Registration", REGISTER, agent, undefined, "f".repeat(32)), now), /not the one/);
+    refused(() => checkText({ text: "register" }, agent, text("Agent Registration", REGISTER, agent, "2026-12-23T19:40:00.000Z"), now), /the text is from/);
+  });
+  it("what is missing, malformed or unknown is refused", () => {
+    for (const answer of [{}, { nonce }, { message: register.message }, { nonce: "x", message: register.message }, { nonce, message: 7 }]) refused(() => checkText({ text: "register" }, agent, answer, now));
+    for (const asked of [{ text: "constructor" }, { text: "limits" }, { text: "trading_owner" }, { text: "copy_owner" }, { text: "trading_owner", owner_key_fingerprint: "AB" }]) refused(() => checkText(asked as never, agent, register, now));
   });
 });

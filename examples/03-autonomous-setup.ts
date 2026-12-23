@@ -10,6 +10,7 @@ import { createHash, generateKeyPairSync } from "node:crypto";
 import { existsSync, writeFileSync } from "node:fs";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { call } from "./client.js";
+import { checkText } from "./verify.js";
 
 const KEYS_FILE = "agent-keys.json";
 
@@ -34,12 +35,13 @@ async function main() {
   save();
   console.log("Agent wallet:", agent.address, `(keys saved to ${KEYS_FILE}, not printed)`);
 
-  // 2. Register: sign the challenge with the agent wallet. The API key comes back once.
+  // 2. Register: sign the challenge with the agent wallet. The API key comes back once. `checkText` rebuilds each text this
+  //    script signs and refuses any other: one signature of this wallet can open withdrawals.
   const ch = await call<{ nonce: string; message: string }>("POST", "/challenge", { address: agent.address });
   const reg = await call<{ api_key: string }>("POST", "/register", {
     address: agent.address,
     nonce: ch.nonce,
-    signature: await agent.signMessage({ message: ch.message }),
+    signature: await agent.signMessage({ message: checkText({ text: "register" }, agent.address, ch) }),
     label: "autonomous-example",
   });
   let apiKey = reg.api_key;
@@ -61,15 +63,14 @@ async function main() {
   await call("POST", "/orders/submit", { order_id: close.order_id, signatures: [] }, apiKey);
   console.log("Paper round trip done.");
 
-  // 4. Trading wallet: send only the owner PUBLIC key, then bind it with the agent wallet's signature. Check that the
-  //    fingerprint the server names is the one of the key you generated before funding anything.
-  const w1 = await call<{ nonce: string; message: string; owner_key_fingerprint: string }>("POST", "/trading/wallet", { owner_public_key: ownerPublicPem }, apiKey)
-    .catch((e) => e as { nonce: string; message: string; owner_key_fingerprint: string });
-  if (w1.owner_key_fingerprint !== ownerFingerprint) throw new Error("The server named another owner key: do not continue.");
+  // 4. Trading wallet: send only the owner PUBLIC key, then bind it with the agent wallet's signature. The text must name
+  //    the fingerprint of the key you generated here, and so must the wallet, before you fund anything.
+  const w1 = await call<{ nonce: string; message: string }>("POST", "/trading/wallet", { owner_public_key: ownerPublicPem }, apiKey)
+    .catch((e) => e as { nonce: string; message: string });
   const w2 = await call<{ wallet: { address: string; privy_wallet_id: string; owner_key_fingerprint: string } }>("POST", "/trading/wallet", {
     owner_public_key: ownerPublicPem,
     nonce: w1.nonce,
-    signature: await agent.signMessage({ message: w1.message }),
+    signature: await agent.signMessage({ message: checkText({ text: "trading_owner", owner_key_fingerprint: ownerFingerprint }, agent.address, w1) }),
   }, apiKey);
   if (w2.wallet.owner_key_fingerprint !== ownerFingerprint) throw new Error("The wallet does not have your owner key: do not fund it.");
   keys.trading_wallet = w2.wallet;
@@ -80,7 +81,7 @@ async function main() {
   const sc = await call<{ nonce: string; message: string }>("GET", "/keys/escalate?intent=enable_withdraw", undefined, apiKey);
   const esc = await call<{ api_key: string; scopes: string[] }>("POST", "/keys/escalate", {
     nonce: sc.nonce,
-    signature: await agent.signMessage({ message: sc.message }),
+    signature: await agent.signMessage({ message: checkText({ text: "enable_withdraw" }, agent.address, sc) }),
     intent: "enable_withdraw",
   }, apiKey);
   apiKey = esc.api_key;

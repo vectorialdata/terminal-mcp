@@ -123,6 +123,10 @@ throws.
   constant. Unknown fields, extra bytes and extra steps are refused.
 - Opaque Hyperliquid hashes are recomputed from the readable action.
 - Prices are checked against **your** limit, from your own source: a bad price pays whoever is on the other side.
+- What your agent wallet signs as text (registering, gaining a permission, naming the owner key of your trading or copy wallet) is
+  rebuilt from what you asked for: one signature of that wallet can open withdrawals.
+- A close or a protection for less than your size is refused, like one for more, and so are two steps with the same nonce.
+- Our builder fee may not exceed what [/fees](https://terminal.vectorialdata.com/fees) publishes.
 - Money that leaves with your agent wallet's signature is checked too: a withdrawal must name your address and your
   amount, and before cash leaves predictions you ask Polymarket itself who its bridge address pays.
 
