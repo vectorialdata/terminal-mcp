@@ -1,0 +1,802 @@
+{
+ "about": "Payloads built by the real server code in its own tests, for a made-up wallet. No real account, no real key.",
+ "mine": {
+  "privyWalletId": "pw1abcdefghijklmnop",
+  "tradingWallet": "0xc4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+  "polymarketDepositAddress": "0xd3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3"
+ },
+ "operations": [
+  {
+   "name": "HLP deposit",
+   "now": 1798007394708,
+   "asked": {
+    "op": "hlp_deposit",
+    "amount_usd": 50
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "trading_key",
+     "typed_data": {
+      "domain": {
+       "name": "Exchange",
+       "version": "1",
+       "chainId": 1337,
+       "verifyingContract": "0x0000000000000000000000000000000000000000"
+      },
+      "types": {
+       "Agent": [
+        {
+         "name": "source",
+         "type": "string"
+        },
+        {
+         "name": "connectionId",
+         "type": "bytes32"
+        }
+       ]
+      },
+      "primaryType": "Agent",
+      "message": {
+       "source": "a",
+       "connectionId": "0x7779e1c63eb8f28000e103a22d846d5c9270f71958b1c72d54863aa9df2dc982"
+      }
+     },
+     "l1_action": {
+      "type": "vaultTransfer",
+      "vaultAddress": "0xdfc24b077bc1425ad1dea75bcb6f8158e10df303",
+      "isDeposit": true,
+      "usd": 49720000
+     },
+     "nonce": 1798007394787
+    }
+   ]
+  },
+  {
+   "name": "HLP deposit, money split between spot and perps",
+   "now": 1798007394710,
+   "asked": {
+    "op": "hlp_deposit",
+    "amount_usd": 50
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiYW1vdW50IjoiMjkuNzIwMDAwIiwiaHlwZXJsaXF1aWRDaGFpbiI6Ik1haW5uZXQiLCJub25jZSI6MTc5ODAwNzM5NDc4OCwidG9QZXJwIjp0cnVlfSwicHJpbWFyeV90eXBlIjoiSHlwZXJsaXF1aWRUcmFuc2FjdGlvbjpVc2RDbGFzc1RyYW5zZmVyIiwidHlwZXMiOnsiRUlQNzEyRG9tYWluIjpbeyJuYW1lIjoibmFtZSIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJ2ZXJzaW9uIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImNoYWluSWQiLCJ0eXBlIjoidWludDI1NiJ9LHsibmFtZSI6InZlcmlmeWluZ0NvbnRyYWN0IiwidHlwZSI6ImFkZHJlc3MifV0sIkh5cGVybGlxdWlkVHJhbnNhY3Rpb246VXNkQ2xhc3NUcmFuc2ZlciI6W3sibmFtZSI6Imh5cGVybGlxdWlkQ2hhaW4iLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoiYW1vdW50IiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6InRvUGVycCIsInR5cGUiOiJib29sIn0seyJuYW1lIjoibm9uY2UiLCJ0eXBlIjoidWludDY0In1dfX19fSwiaGVhZGVycyI6eyJwcml2eS1hcHAtaWQiOiJhcHAtZGUtcHJ1ZWJhIn0sIm1ldGhvZCI6IlBPU1QiLCJ1cmwiOiJodHRwczovL2FwaS5wcml2eS5pby92MS93YWxsZXRzL3B3MWFiY2RlZmdoaWprbG1ub3AvcnBjIiwidmVyc2lvbiI6MX0="
+    },
+    {
+     "step": 1,
+     "signer": "trading_key",
+     "typed_data": {
+      "domain": {
+       "name": "Exchange",
+       "version": "1",
+       "chainId": 1337,
+       "verifyingContract": "0x0000000000000000000000000000000000000000"
+      },
+      "types": {
+       "Agent": [
+        {
+         "name": "source",
+         "type": "string"
+        },
+        {
+         "name": "connectionId",
+         "type": "bytes32"
+        }
+       ]
+      },
+      "primaryType": "Agent",
+      "message": {
+       "source": "a",
+       "connectionId": "0xfcf3b1401ab9b7104308b56570b1e5dfdd2912e360b1ac56543ee24c0575670f"
+      }
+     },
+     "l1_action": {
+      "type": "vaultTransfer",
+      "vaultAddress": "0xdfc24b077bc1425ad1dea75bcb6f8158e10df303",
+      "isDeposit": true,
+      "usd": 49720000
+     },
+     "nonce": 1798007394789
+    }
+   ]
+  },
+  {
+   "name": "HLP withdraw all",
+   "now": 1798007394712,
+   "asked": {
+    "op": "hlp_withdraw",
+    "all": true
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "trading_key",
+     "typed_data": {
+      "domain": {
+       "name": "Exchange",
+       "version": "1",
+       "chainId": 1337,
+       "verifyingContract": "0x0000000000000000000000000000000000000000"
+      },
+      "types": {
+       "Agent": [
+        {
+         "name": "source",
+         "type": "string"
+        },
+        {
+         "name": "connectionId",
+         "type": "bytes32"
+        }
+       ]
+      },
+      "primaryType": "Agent",
+      "message": {
+       "source": "a",
+       "connectionId": "0x56a1de8f101f56b2e66f9446f490a417d2e197ad29814f65a50ef1ce97549229"
+      }
+     },
+     "l1_action": {
+      "type": "vaultTransfer",
+      "vaultAddress": "0xdfc24b077bc1425ad1dea75bcb6f8158e10df303",
+      "isDeposit": false,
+      "usd": 50000000
+     },
+     "nonce": 1798007394790
+    }
+   ]
+  },
+  {
+   "name": "HLP withdraw a part",
+   "now": 1798007394714,
+   "asked": {
+    "op": "hlp_withdraw",
+    "amount_usd": 12.34
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "trading_key",
+     "typed_data": {
+      "domain": {
+       "name": "Exchange",
+       "version": "1",
+       "chainId": 1337,
+       "verifyingContract": "0x0000000000000000000000000000000000000000"
+      },
+      "types": {
+       "Agent": [
+        {
+         "name": "source",
+         "type": "string"
+        },
+        {
+         "name": "connectionId",
+         "type": "bytes32"
+        }
+       ]
+      },
+      "primaryType": "Agent",
+      "message": {
+       "source": "a",
+       "connectionId": "0xe562a02aac821f018d65d96b6e7c07f6e7f802170138ba6bd290d84c6cc1f8d4"
+      }
+     },
+     "l1_action": {
+      "type": "vaultTransfer",
+      "vaultAddress": "0xdfc24b077bc1425ad1dea75bcb6f8158e10df303",
+      "isDeposit": false,
+      "usd": 12340000
+     },
+     "nonce": 1798007394791
+    }
+   ]
+  },
+  {
+   "name": "buy HYPE",
+   "now": 1798007394716,
+   "asked": {
+    "op": "buy_hype",
+    "amount_usd": 20,
+    "max_price": 40.6
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiYW1vdW50IjoiMTUuMDUwMDAwIiwiaHlwZXJsaXF1aWRDaGFpbiI6Ik1haW5uZXQiLCJub25jZSI6MTc5ODAwNzM5NDc5MiwidG9QZXJwIjpmYWxzZX0sInByaW1hcnlfdHlwZSI6Ikh5cGVybGlxdWlkVHJhbnNhY3Rpb246VXNkQ2xhc3NUcmFuc2ZlciIsInR5cGVzIjp7IkVJUDcxMkRvbWFpbiI6W3sibmFtZSI6Im5hbWUiLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoidmVyc2lvbiIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJjaGFpbklkIiwidHlwZSI6InVpbnQyNTYifSx7Im5hbWUiOiJ2ZXJpZnlpbmdDb250cmFjdCIsInR5cGUiOiJhZGRyZXNzIn1dLCJIeXBlcmxpcXVpZFRyYW5zYWN0aW9uOlVzZENsYXNzVHJhbnNmZXIiOlt7Im5hbWUiOiJoeXBlcmxpcXVpZENoYWluIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImFtb3VudCIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJ0b1BlcnAiLCJ0eXBlIjoiYm9vbCJ9LHsibmFtZSI6Im5vbmNlIiwidHlwZSI6InVpbnQ2NCJ9XX19fX0sImhlYWRlcnMiOnsicHJpdnktYXBwLWlkIjoiYXBwLWRlLXBydWViYSJ9LCJtZXRob2QiOiJQT1NUIiwidXJsIjoiaHR0cHM6Ly9hcGkucHJpdnkuaW8vdjEvd2FsbGV0cy9wdzFhYmNkZWZnaGlqa2xtbm9wL3JwYyIsInZlcnNpb24iOjF9"
+    },
+    {
+     "step": 1,
+     "signer": "trading_key",
+     "typed_data": {
+      "domain": {
+       "name": "Exchange",
+       "version": "1",
+       "chainId": 1337,
+       "verifyingContract": "0x0000000000000000000000000000000000000000"
+      },
+      "types": {
+       "Agent": [
+        {
+         "name": "source",
+         "type": "string"
+        },
+        {
+         "name": "connectionId",
+         "type": "bytes32"
+        }
+       ]
+      },
+      "primaryType": "Agent",
+      "message": {
+       "source": "a",
+       "connectionId": "0x3cdf4f2b7108e815c7c42a63331a7690a4926274149651c02592901def7d0ade"
+      }
+     },
+     "l1_action": {
+      "type": "order",
+      "orders": [
+       {
+        "a": 10107,
+        "b": true,
+        "p": "40.4",
+        "s": "0.49",
+        "r": false,
+        "t": {
+         "limit": {
+          "tif": "Ioc"
+         }
+        },
+        "c": "0x766465617fb8016fc55bb8caa5f0708a"
+       }
+      ],
+      "grouping": "na"
+     },
+     "nonce": 1798007394793
+    }
+   ]
+  },
+  {
+   "name": "sell HYPE",
+   "now": 1798007394718,
+   "asked": {
+    "op": "sell_hype",
+    "amount_hype": 1.5,
+    "min_price": 39.4
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "trading_key",
+     "typed_data": {
+      "domain": {
+       "name": "Exchange",
+       "version": "1",
+       "chainId": 1337,
+       "verifyingContract": "0x0000000000000000000000000000000000000000"
+      },
+      "types": {
+       "Agent": [
+        {
+         "name": "source",
+         "type": "string"
+        },
+        {
+         "name": "connectionId",
+         "type": "bytes32"
+        }
+       ]
+      },
+      "primaryType": "Agent",
+      "message": {
+       "source": "a",
+       "connectionId": "0x224de464fa2ea1627f390696bc14f482fb7fb287803921569c3d92fc22fb21ee"
+      }
+     },
+     "l1_action": {
+      "type": "order",
+      "orders": [
+       {
+        "a": 10107,
+        "b": false,
+        "p": "39.6",
+        "s": "1.5",
+        "r": false,
+        "t": {
+         "limit": {
+          "tif": "Ioc"
+         }
+        },
+        "c": "0x7664746555e6d06acd9236e13acf5fe2"
+       }
+      ],
+      "grouping": "na",
+      "builder": {
+       "b": "0xea8e8fedb3103af32c991cbd81c759af10c3f5be",
+       "f": 1000
+      }
+     },
+     "nonce": 1798007394794
+    }
+   ]
+  },
+  {
+   "name": "sell all HYPE",
+   "now": 1798007394720,
+   "asked": {
+    "op": "sell_hype",
+    "all": true,
+    "min_price": 39.4
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "trading_key",
+     "typed_data": {
+      "domain": {
+       "name": "Exchange",
+       "version": "1",
+       "chainId": 1337,
+       "verifyingContract": "0x0000000000000000000000000000000000000000"
+      },
+      "types": {
+       "Agent": [
+        {
+         "name": "source",
+         "type": "string"
+        },
+        {
+         "name": "connectionId",
+         "type": "bytes32"
+        }
+       ]
+      },
+      "primaryType": "Agent",
+      "message": {
+       "source": "a",
+       "connectionId": "0x05846d5a1897881c7eaecd0a798b6694368c56e39b8dbf7a4001bfbdf9eafa84"
+      }
+     },
+     "l1_action": {
+      "type": "order",
+      "orders": [
+       {
+        "a": 10107,
+        "b": false,
+        "p": "39.6",
+        "s": "10",
+        "r": false,
+        "t": {
+         "limit": {
+          "tif": "Ioc"
+         }
+        },
+        "c": "0x7664746540d4937b41afb0a6a1bbccfa"
+       }
+      ],
+      "grouping": "na",
+      "builder": {
+       "b": "0xea8e8fedb3103af32c991cbd81c759af10c3f5be",
+       "f": 1000
+      }
+     },
+     "nonce": 1798007394795
+    }
+   ]
+  },
+  {
+   "name": "stake HYPE",
+   "now": 1798007394720,
+   "asked": {
+    "op": "stake_hype",
+    "amount_hype": 2,
+    "validator": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiaHlwZXJsaXF1aWRDaGFpbiI6Ik1haW5uZXQiLCJub25jZSI6MTc5ODAwNzM5NDc5Niwid2VpIjoxOTk1MDAwMDB9LCJwcmltYXJ5X3R5cGUiOiJIeXBlcmxpcXVpZFRyYW5zYWN0aW9uOkNEZXBvc2l0IiwidHlwZXMiOnsiRUlQNzEyRG9tYWluIjpbeyJuYW1lIjoibmFtZSIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJ2ZXJzaW9uIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImNoYWluSWQiLCJ0eXBlIjoidWludDI1NiJ9LHsibmFtZSI6InZlcmlmeWluZ0NvbnRyYWN0IiwidHlwZSI6ImFkZHJlc3MifV0sIkh5cGVybGlxdWlkVHJhbnNhY3Rpb246Q0RlcG9zaXQiOlt7Im5hbWUiOiJoeXBlcmxpcXVpZENoYWluIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6IndlaSIsInR5cGUiOiJ1aW50NjQifSx7Im5hbWUiOiJub25jZSIsInR5cGUiOiJ1aW50NjQifV19fX19LCJoZWFkZXJzIjp7InByaXZ5LWFwcC1pZCI6ImFwcC1kZS1wcnVlYmEifSwibWV0aG9kIjoiUE9TVCIsInVybCI6Imh0dHBzOi8vYXBpLnByaXZ5LmlvL3YxL3dhbGxldHMvcHcxYWJjZGVmZ2hpamtsbW5vcC9ycGMiLCJ2ZXJzaW9uIjoxfQ=="
+    },
+    {
+     "step": 1,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiaHlwZXJsaXF1aWRDaGFpbiI6Ik1haW5uZXQiLCJpc1VuZGVsZWdhdGUiOmZhbHNlLCJub25jZSI6MTc5ODAwNzM5NDc5NywidmFsaWRhdG9yIjoiMHhhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExIiwid2VpIjoxOTk1MDAwMDB9LCJwcmltYXJ5X3R5cGUiOiJIeXBlcmxpcXVpZFRyYW5zYWN0aW9uOlRva2VuRGVsZWdhdGUiLCJ0eXBlcyI6eyJFSVA3MTJEb21haW4iOlt7Im5hbWUiOiJuYW1lIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6InZlcnNpb24iLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoiY2hhaW5JZCIsInR5cGUiOiJ1aW50MjU2In0seyJuYW1lIjoidmVyaWZ5aW5nQ29udHJhY3QiLCJ0eXBlIjoiYWRkcmVzcyJ9XSwiSHlwZXJsaXF1aWRUcmFuc2FjdGlvbjpUb2tlbkRlbGVnYXRlIjpbeyJuYW1lIjoiaHlwZXJsaXF1aWRDaGFpbiIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJ2YWxpZGF0b3IiLCJ0eXBlIjoiYWRkcmVzcyJ9LHsibmFtZSI6IndlaSIsInR5cGUiOiJ1aW50NjQifSx7Im5hbWUiOiJpc1VuZGVsZWdhdGUiLCJ0eXBlIjoiYm9vbCJ9LHsibmFtZSI6Im5vbmNlIiwidHlwZSI6InVpbnQ2NCJ9XX19fX0sImhlYWRlcnMiOnsicHJpdnktYXBwLWlkIjoiYXBwLWRlLXBydWViYSJ9LCJtZXRob2QiOiJQT1NUIiwidXJsIjoiaHR0cHM6Ly9hcGkucHJpdnkuaW8vdjEvd2FsbGV0cy9wdzFhYmNkZWZnaGlqa2xtbm9wL3JwYyIsInZlcnNpb24iOjF9"
+    }
+   ]
+  },
+  {
+   "name": "delegate HYPE",
+   "now": 1798007394720,
+   "asked": {
+    "op": "delegate_hype",
+    "amount_hype": 1.23456789,
+    "validator": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiaHlwZXJsaXF1aWRDaGFpbiI6Ik1haW5uZXQiLCJpc1VuZGVsZWdhdGUiOmZhbHNlLCJub25jZSI6MTc5ODAwNzM5NDc5OCwidmFsaWRhdG9yIjoiMHhhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExIiwid2VpIjoxMjM0NTY3ODl9LCJwcmltYXJ5X3R5cGUiOiJIeXBlcmxpcXVpZFRyYW5zYWN0aW9uOlRva2VuRGVsZWdhdGUiLCJ0eXBlcyI6eyJFSVA3MTJEb21haW4iOlt7Im5hbWUiOiJuYW1lIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6InZlcnNpb24iLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoiY2hhaW5JZCIsInR5cGUiOiJ1aW50MjU2In0seyJuYW1lIjoidmVyaWZ5aW5nQ29udHJhY3QiLCJ0eXBlIjoiYWRkcmVzcyJ9XSwiSHlwZXJsaXF1aWRUcmFuc2FjdGlvbjpUb2tlbkRlbGVnYXRlIjpbeyJuYW1lIjoiaHlwZXJsaXF1aWRDaGFpbiIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJ2YWxpZGF0b3IiLCJ0eXBlIjoiYWRkcmVzcyJ9LHsibmFtZSI6IndlaSIsInR5cGUiOiJ1aW50NjQifSx7Im5hbWUiOiJpc1VuZGVsZWdhdGUiLCJ0eXBlIjoiYm9vbCJ9LHsibmFtZSI6Im5vbmNlIiwidHlwZSI6InVpbnQ2NCJ9XX19fX0sImhlYWRlcnMiOnsicHJpdnktYXBwLWlkIjoiYXBwLWRlLXBydWViYSJ9LCJtZXRob2QiOiJQT1NUIiwidXJsIjoiaHR0cHM6Ly9hcGkucHJpdnkuaW8vdjEvd2FsbGV0cy9wdzFhYmNkZWZnaGlqa2xtbm9wL3JwYyIsInZlcnNpb24iOjF9"
+    }
+   ]
+  },
+  {
+   "name": "unstake from a validator",
+   "now": 1798007394721,
+   "asked": {
+    "op": "unstake_hype",
+    "amount_hype": 2,
+    "validator": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiaHlwZXJsaXF1aWRDaGFpbiI6Ik1haW5uZXQiLCJpc1VuZGVsZWdhdGUiOnRydWUsIm5vbmNlIjoxNzk4MDA3Mzk0Nzk5LCJ2YWxpZGF0b3IiOiIweGExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTEiLCJ3ZWkiOjIwMDAwMDAwMH0sInByaW1hcnlfdHlwZSI6Ikh5cGVybGlxdWlkVHJhbnNhY3Rpb246VG9rZW5EZWxlZ2F0ZSIsInR5cGVzIjp7IkVJUDcxMkRvbWFpbiI6W3sibmFtZSI6Im5hbWUiLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoidmVyc2lvbiIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJjaGFpbklkIiwidHlwZSI6InVpbnQyNTYifSx7Im5hbWUiOiJ2ZXJpZnlpbmdDb250cmFjdCIsInR5cGUiOiJhZGRyZXNzIn1dLCJIeXBlcmxpcXVpZFRyYW5zYWN0aW9uOlRva2VuRGVsZWdhdGUiOlt7Im5hbWUiOiJoeXBlcmxpcXVpZENoYWluIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6InZhbGlkYXRvciIsInR5cGUiOiJhZGRyZXNzIn0seyJuYW1lIjoid2VpIiwidHlwZSI6InVpbnQ2NCJ9LHsibmFtZSI6ImlzVW5kZWxlZ2F0ZSIsInR5cGUiOiJib29sIn0seyJuYW1lIjoibm9uY2UiLCJ0eXBlIjoidWludDY0In1dfX19fSwiaGVhZGVycyI6eyJwcml2eS1hcHAtaWQiOiJhcHAtZGUtcHJ1ZWJhIn0sIm1ldGhvZCI6IlBPU1QiLCJ1cmwiOiJodHRwczovL2FwaS5wcml2eS5pby92MS93YWxsZXRzL3B3MWFiY2RlZmdoaWprbG1ub3AvcnBjIiwidmVyc2lvbiI6MX0="
+    },
+    {
+     "step": 1,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiaHlwZXJsaXF1aWRDaGFpbiI6Ik1haW5uZXQiLCJub25jZSI6MTc5ODAwNzM5NDgwMCwid2VpIjoyMDAwMDAwMDB9LCJwcmltYXJ5X3R5cGUiOiJIeXBlcmxpcXVpZFRyYW5zYWN0aW9uOkNXaXRoZHJhdyIsInR5cGVzIjp7IkVJUDcxMkRvbWFpbiI6W3sibmFtZSI6Im5hbWUiLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoidmVyc2lvbiIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJjaGFpbklkIiwidHlwZSI6InVpbnQyNTYifSx7Im5hbWUiOiJ2ZXJpZnlpbmdDb250cmFjdCIsInR5cGUiOiJhZGRyZXNzIn1dLCJIeXBlcmxpcXVpZFRyYW5zYWN0aW9uOkNXaXRoZHJhdyI6W3sibmFtZSI6Imh5cGVybGlxdWlkQ2hhaW4iLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoid2VpIiwidHlwZSI6InVpbnQ2NCJ9LHsibmFtZSI6Im5vbmNlIiwidHlwZSI6InVpbnQ2NCJ9XX19fX0sImhlYWRlcnMiOnsicHJpdnktYXBwLWlkIjoiYXBwLWRlLXBydWViYSJ9LCJtZXRob2QiOiJQT1NUIiwidXJsIjoiaHR0cHM6Ly9hcGkucHJpdnkuaW8vdjEvd2FsbGV0cy9wdzFhYmNkZWZnaGlqa2xtbm9wL3JwYyIsInZlcnNpb24iOjF9"
+    }
+   ]
+  },
+  {
+   "name": "unstake undelegated HYPE",
+   "now": 1798007394721,
+   "asked": {
+    "op": "unstake_hype",
+    "amount_hype": 3
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiaHlwZXJsaXF1aWRDaGFpbiI6Ik1haW5uZXQiLCJub25jZSI6MTc5ODAwNzM5NDgwMiwid2VpIjozMDAwMDAwMDB9LCJwcmltYXJ5X3R5cGUiOiJIeXBlcmxpcXVpZFRyYW5zYWN0aW9uOkNXaXRoZHJhdyIsInR5cGVzIjp7IkVJUDcxMkRvbWFpbiI6W3sibmFtZSI6Im5hbWUiLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoidmVyc2lvbiIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJjaGFpbklkIiwidHlwZSI6InVpbnQyNTYifSx7Im5hbWUiOiJ2ZXJpZnlpbmdDb250cmFjdCIsInR5cGUiOiJhZGRyZXNzIn1dLCJIeXBlcmxpcXVpZFRyYW5zYWN0aW9uOkNXaXRoZHJhdyI6W3sibmFtZSI6Imh5cGVybGlxdWlkQ2hhaW4iLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoid2VpIiwidHlwZSI6InVpbnQ2NCJ9LHsibmFtZSI6Im5vbmNlIiwidHlwZSI6InVpbnQ2NCJ9XX19fX0sImhlYWRlcnMiOnsicHJpdnktYXBwLWlkIjoiYXBwLWRlLXBydWViYSJ9LCJtZXRob2QiOiJQT1NUIiwidXJsIjoiaHR0cHM6Ly9hcGkucHJpdnkuaW8vdjEvd2FsbGV0cy9wdzFhYmNkZWZnaGlqa2xtbm9wL3JwYyIsInZlcnNpb24iOjF9"
+    }
+   ]
+  },
+  {
+   "name": "lend USDC (with its approval)",
+   "now": 1798007394722,
+   "asked": {
+    "op": "usdc_deposit",
+    "amount_usd": 25
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7ImNhaXAyIjoiZWlwMTU1Ojg0NTMiLCJjaGFpbl90eXBlIjoiZXRoZXJldW0iLCJtZXRob2QiOiJldGhfc2VuZFRyYW5zYWN0aW9uIiwicGFyYW1zIjp7InRyYW5zYWN0aW9uIjp7ImNoYWluX2lkIjo4NDUzLCJkYXRhIjoiMHgwOTVlYTdiMzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDI0ZWY1MWM2ZmE1ODkyNDU0NDgyZWMyZWQyOTIyZjkyOGMwNTYwYzNmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmIiwidG8iOiIweDgzMzU4OWZjZDZlZGI2ZTA4ZjRjN2MzMmQ0ZjcxYjU0YmRhMDI5MTMiLCJ2YWx1ZSI6IjB4MCJ9fSwic3BvbnNvciI6dHJ1ZSwic3BvbnNvcl9vcHRpb25zIjp7ImFzc2V0IjoidXNkYyJ9fSwiaGVhZGVycyI6eyJwcml2eS1hcHAtaWQiOiJhcHAtZGUtcHJ1ZWJhIiwicHJpdnktaWRlbXBvdGVuY3kta2V5IjoiYWdlbnQtNmFlZDc1M2MtZGUxNy00ZjFjLWE0OTctMTA5ZDZjYzk4MGFjLTAiLCJwcml2eS1yZXF1ZXN0LWV4cGlyeSI6IjE3OTgwMDc5OTQ3MjEifSwibWV0aG9kIjoiUE9TVCIsInVybCI6Imh0dHBzOi8vYXBpLnByaXZ5LmlvL3YxL3dhbGxldHMvcHcxYWJjZGVmZ2hpamtsbW5vcC9ycGMiLCJ2ZXJzaW9uIjoxfQ=="
+    },
+    {
+     "step": 1,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7ImNhaXAyIjoiZWlwMTU1Ojg0NTMiLCJjaGFpbl90eXBlIjoiZXRoZXJldW0iLCJtZXRob2QiOiJldGhfc2VuZFRyYW5zYWN0aW9uIiwicGFyYW1zIjp7InRyYW5zYWN0aW9uIjp7ImNoYWluX2lkIjo4NDUzLCJkYXRhIjoiMHg2ZTU1M2Y2NTAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDE3ZDc4NDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0IiwidG8iOiIweDI0ZWY1MWM2ZmE1ODkyNDU0NDgyZWMyZWQyOTIyZjkyOGMwNTYwYzMiLCJ2YWx1ZSI6IjB4MCJ9fSwic3BvbnNvciI6dHJ1ZSwic3BvbnNvcl9vcHRpb25zIjp7ImFzc2V0IjoidXNkYyJ9fSwiaGVhZGVycyI6eyJwcml2eS1hcHAtaWQiOiJhcHAtZGUtcHJ1ZWJhIiwicHJpdnktaWRlbXBvdGVuY3kta2V5IjoiYWdlbnQtNmFlZDc1M2MtZGUxNy00ZjFjLWE0OTctMTA5ZDZjYzk4MGFjLTEiLCJwcml2eS1yZXF1ZXN0LWV4cGlyeSI6IjE3OTgwMDc5OTQ3MjEifSwibWV0aG9kIjoiUE9TVCIsInVybCI6Imh0dHBzOi8vYXBpLnByaXZ5LmlvL3YxL3dhbGxldHMvcHcxYWJjZGVmZ2hpamtsbW5vcC9ycGMiLCJ2ZXJzaW9uIjoxfQ=="
+    }
+   ]
+  },
+  {
+   "name": "lend all USDC",
+   "now": 1798007394723,
+   "asked": {
+    "op": "usdc_deposit",
+    "all": true
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7ImNhaXAyIjoiZWlwMTU1Ojg0NTMiLCJjaGFpbl90eXBlIjoiZXRoZXJldW0iLCJtZXRob2QiOiJldGhfc2VuZFRyYW5zYWN0aW9uIiwicGFyYW1zIjp7InRyYW5zYWN0aW9uIjp7ImNoYWluX2lkIjo4NDUzLCJkYXRhIjoiMHg2ZTU1M2Y2NTAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDJmYTA2MjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0IiwidG8iOiIweDI0ZWY1MWM2ZmE1ODkyNDU0NDgyZWMyZWQyOTIyZjkyOGMwNTYwYzMiLCJ2YWx1ZSI6IjB4MCJ9fSwic3BvbnNvciI6dHJ1ZSwic3BvbnNvcl9vcHRpb25zIjp7ImFzc2V0IjoidXNkYyJ9fSwiaGVhZGVycyI6eyJwcml2eS1hcHAtaWQiOiJhcHAtZGUtcHJ1ZWJhIiwicHJpdnktaWRlbXBvdGVuY3kta2V5IjoiYWdlbnQtMGE2MzQ0ODgtM2FlNS00MDM5LWFmYWMtNmY1ODVhMWUyNGVkLTEiLCJwcml2eS1yZXF1ZXN0LWV4cGlyeSI6IjE3OTgwMDc5OTQ3MjIifSwibWV0aG9kIjoiUE9TVCIsInVybCI6Imh0dHBzOi8vYXBpLnByaXZ5LmlvL3YxL3dhbGxldHMvcHcxYWJjZGVmZ2hpamtsbW5vcC9ycGMiLCJ2ZXJzaW9uIjoxfQ=="
+    }
+   ]
+  },
+  {
+   "name": "withdraw lent USDC",
+   "now": 1798007394723,
+   "asked": {
+    "op": "usdc_withdraw",
+    "amount_usd": 10
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7ImNhaXAyIjoiZWlwMTU1Ojg0NTMiLCJjaGFpbl90eXBlIjoiZXRoZXJldW0iLCJtZXRob2QiOiJldGhfc2VuZFRyYW5zYWN0aW9uIiwicGFyYW1zIjp7InRyYW5zYWN0aW9uIjp7ImNoYWluX2lkIjo4NDUzLCJkYXRhIjoiMHhiNDYwYWY5NDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA5ODk2ODAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwYzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNCIsInRvIjoiMHgyNGVmNTFjNmZhNTg5MjQ1NDQ4MmVjMmVkMjkyMmY5MjhjMDU2MGMzIiwidmFsdWUiOiIweDAifX0sInNwb25zb3IiOnRydWUsInNwb25zb3Jfb3B0aW9ucyI6eyJhc3NldCI6InVzZGMifX0sImhlYWRlcnMiOnsicHJpdnktYXBwLWlkIjoiYXBwLWRlLXBydWViYSIsInByaXZ5LWlkZW1wb3RlbmN5LWtleSI6ImFnZW50LWQyZGU0OGNjLTU1NTMtNGI5NS04NTRlLWY0ZDQyYjk3ZDIwMC0wIiwicHJpdnktcmVxdWVzdC1leHBpcnkiOiIxNzk4MDA3OTk0NzIzIn0sIm1ldGhvZCI6IlBPU1QiLCJ1cmwiOiJodHRwczovL2FwaS5wcml2eS5pby92MS93YWxsZXRzL3B3MWFiY2RlZmdoaWprbG1ub3AvcnBjIiwidmVyc2lvbiI6MX0="
+    }
+   ]
+  },
+  {
+   "name": "withdraw all lent USDC",
+   "now": 1798007394724,
+   "asked": {
+    "op": "usdc_withdraw",
+    "all": true
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7ImNhaXAyIjoiZWlwMTU1Ojg0NTMiLCJjaGFpbl90eXBlIjoiZXRoZXJldW0iLCJtZXRob2QiOiJldGhfc2VuZFRyYW5zYWN0aW9uIiwicGFyYW1zIjp7InRyYW5zYWN0aW9uIjp7ImNoYWluX2lkIjo4NDUzLCJkYXRhIjoiMHhiNDYwYWY5NDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDFjOWMzN2YwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwYzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNCIsInRvIjoiMHgyNGVmNTFjNmZhNTg5MjQ1NDQ4MmVjMmVkMjkyMmY5MjhjMDU2MGMzIiwidmFsdWUiOiIweDAifX0sInNwb25zb3IiOnRydWUsInNwb25zb3Jfb3B0aW9ucyI6eyJhc3NldCI6InVzZGMifX0sImhlYWRlcnMiOnsicHJpdnktYXBwLWlkIjoiYXBwLWRlLXBydWViYSIsInByaXZ5LWlkZW1wb3RlbmN5LWtleSI6ImFnZW50LWMzNzIyZjZmLWEwYzgtNDQxZi1iNmViLTI5MzdiYjQ0ZmRmOS0wIiwicHJpdnktcmVxdWVzdC1leHBpcnkiOiIxNzk4MDA3OTk0NzIzIn0sIm1ldGhvZCI6IlBPU1QiLCJ1cmwiOiJodHRwczovL2FwaS5wcml2eS5pby92MS93YWxsZXRzL3B3MWFiY2RlZmdoaWprbG1ub3AvcnBjIiwidmVyc2lvbiI6MX0="
+    }
+   ]
+  },
+  {
+   "name": "spot to perps",
+   "now": 1798007394724,
+   "asked": {
+    "op": "transfer",
+    "amount_usd": 10.5,
+    "to": "perps"
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiYW1vdW50IjoiMTAuNTAwMDAwIiwiaHlwZXJsaXF1aWRDaGFpbiI6Ik1haW5uZXQiLCJub25jZSI6MTc5ODAwNzM5NDgwMywidG9QZXJwIjp0cnVlfSwicHJpbWFyeV90eXBlIjoiSHlwZXJsaXF1aWRUcmFuc2FjdGlvbjpVc2RDbGFzc1RyYW5zZmVyIiwidHlwZXMiOnsiRUlQNzEyRG9tYWluIjpbeyJuYW1lIjoibmFtZSIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJ2ZXJzaW9uIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImNoYWluSWQiLCJ0eXBlIjoidWludDI1NiJ9LHsibmFtZSI6InZlcmlmeWluZ0NvbnRyYWN0IiwidHlwZSI6ImFkZHJlc3MifV0sIkh5cGVybGlxdWlkVHJhbnNhY3Rpb246VXNkQ2xhc3NUcmFuc2ZlciI6W3sibmFtZSI6Imh5cGVybGlxdWlkQ2hhaW4iLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoiYW1vdW50IiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6InRvUGVycCIsInR5cGUiOiJib29sIn0seyJuYW1lIjoibm9uY2UiLCJ0eXBlIjoidWludDY0In1dfX19fSwiaGVhZGVycyI6eyJwcml2eS1hcHAtaWQiOiJhcHAtZGUtcHJ1ZWJhIn0sIm1ldGhvZCI6IlBPU1QiLCJ1cmwiOiJodHRwczovL2FwaS5wcml2eS5pby92MS93YWxsZXRzL3B3MWFiY2RlZmdoaWprbG1ub3AvcnBjIiwidmVyc2lvbiI6MX0="
+    }
+   ]
+  },
+  {
+   "name": "perps to spot",
+   "now": 1798007394725,
+   "asked": {
+    "op": "transfer",
+    "amount_usd": 10.5,
+    "to": "spot"
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiYW1vdW50IjoiMTAuNTAwMDAwIiwiaHlwZXJsaXF1aWRDaGFpbiI6Ik1haW5uZXQiLCJub25jZSI6MTc5ODAwNzM5NDgwNCwidG9QZXJwIjpmYWxzZX0sInByaW1hcnlfdHlwZSI6Ikh5cGVybGlxdWlkVHJhbnNhY3Rpb246VXNkQ2xhc3NUcmFuc2ZlciIsInR5cGVzIjp7IkVJUDcxMkRvbWFpbiI6W3sibmFtZSI6Im5hbWUiLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoidmVyc2lvbiIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJjaGFpbklkIiwidHlwZSI6InVpbnQyNTYifSx7Im5hbWUiOiJ2ZXJpZnlpbmdDb250cmFjdCIsInR5cGUiOiJhZGRyZXNzIn1dLCJIeXBlcmxpcXVpZFRyYW5zYWN0aW9uOlVzZENsYXNzVHJhbnNmZXIiOlt7Im5hbWUiOiJoeXBlcmxpcXVpZENoYWluIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImFtb3VudCIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJ0b1BlcnAiLCJ0eXBlIjoiYm9vbCJ9LHsibmFtZSI6Im5vbmNlIiwidHlwZSI6InVpbnQ2NCJ9XX19fX0sImhlYWRlcnMiOnsicHJpdnktYXBwLWlkIjoiYXBwLWRlLXBydWViYSJ9LCJtZXRob2QiOiJQT1NUIiwidXJsIjoiaHR0cHM6Ly9hcGkucHJpdnkuaW8vdjEvd2FsbGV0cy9wdzFhYmNkZWZnaGlqa2xtbm9wL3JwYyIsInZlcnNpb24iOjF9"
+    }
+   ]
+  },
+  {
+   "name": "perps to earn_usdc",
+   "now": 1798007394725,
+   "asked": {
+    "op": "move",
+    "from": "perps",
+    "to": "earn_usdc",
+    "amount_usd": 30
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiYWRkcmVzc0VuY29kaW5nIjoiaGV4IiwiYW1vdW50IjoiMzAuMDAwMDAwIiwiZGF0YSI6IjB4IiwiZGVzdGluYXRpb25DaGFpbklkIjo2LCJkZXN0aW5hdGlvblJlY2lwaWVudCI6IjB4YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNCIsImdhc0xpbWl0IjoyMDAwMDAsImh5cGVybGlxdWlkQ2hhaW4iOiJNYWlubmV0Iiwibm9uY2UiOjE3OTgwMDczOTQ4MDYsInNvdXJjZURleCI6IiIsInRva2VuIjoiVVNEQyJ9LCJwcmltYXJ5X3R5cGUiOiJIeXBlcmxpcXVpZFRyYW5zYWN0aW9uOlNlbmRUb0V2bVdpdGhEYXRhIiwidHlwZXMiOnsiRUlQNzEyRG9tYWluIjpbeyJuYW1lIjoibmFtZSIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJ2ZXJzaW9uIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImNoYWluSWQiLCJ0eXBlIjoidWludDI1NiJ9LHsibmFtZSI6InZlcmlmeWluZ0NvbnRyYWN0IiwidHlwZSI6ImFkZHJlc3MifV0sIkh5cGVybGlxdWlkVHJhbnNhY3Rpb246U2VuZFRvRXZtV2l0aERhdGEiOlt7Im5hbWUiOiJoeXBlcmxpcXVpZENoYWluIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6InRva2VuIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImFtb3VudCIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJzb3VyY2VEZXgiLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoiZGVzdGluYXRpb25SZWNpcGllbnQiLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoiYWRkcmVzc0VuY29kaW5nIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImRlc3RpbmF0aW9uQ2hhaW5JZCIsInR5cGUiOiJ1aW50MzIifSx7Im5hbWUiOiJnYXNMaW1pdCIsInR5cGUiOiJ1aW50NjQifSx7Im5hbWUiOiJkYXRhIiwidHlwZSI6ImJ5dGVzIn0seyJuYW1lIjoibm9uY2UiLCJ0eXBlIjoidWludDY0In1dfX19fSwiaGVhZGVycyI6eyJwcml2eS1hcHAtaWQiOiJhcHAtZGUtcHJ1ZWJhIn0sIm1ldGhvZCI6IlBPU1QiLCJ1cmwiOiJodHRwczovL2FwaS5wcml2eS5pby92MS93YWxsZXRzL3B3MWFiY2RlZmdoaWprbG1ub3AvcnBjIiwidmVyc2lvbiI6MX0="
+    }
+   ]
+  },
+  {
+   "name": "perps to earn_usdc, all, money split",
+   "now": 1798007394726,
+   "asked": {
+    "op": "move",
+    "from": "perps",
+    "to": "earn_usdc",
+    "all": true
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiYW1vdW50IjoiODAuMDAwMDAwIiwiaHlwZXJsaXF1aWRDaGFpbiI6Ik1haW5uZXQiLCJub25jZSI6MTc5ODAwNzM5NDgwNywidG9QZXJwIjp0cnVlfSwicHJpbWFyeV90eXBlIjoiSHlwZXJsaXF1aWRUcmFuc2FjdGlvbjpVc2RDbGFzc1RyYW5zZmVyIiwidHlwZXMiOnsiRUlQNzEyRG9tYWluIjpbeyJuYW1lIjoibmFtZSIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJ2ZXJzaW9uIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImNoYWluSWQiLCJ0eXBlIjoidWludDI1NiJ9LHsibmFtZSI6InZlcmlmeWluZ0NvbnRyYWN0IiwidHlwZSI6ImFkZHJlc3MifV0sIkh5cGVybGlxdWlkVHJhbnNhY3Rpb246VXNkQ2xhc3NUcmFuc2ZlciI6W3sibmFtZSI6Imh5cGVybGlxdWlkQ2hhaW4iLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoiYW1vdW50IiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6InRvUGVycCIsInR5cGUiOiJib29sIn0seyJuYW1lIjoibm9uY2UiLCJ0eXBlIjoidWludDY0In1dfX19fSwiaGVhZGVycyI6eyJwcml2eS1hcHAtaWQiOiJhcHAtZGUtcHJ1ZWJhIn0sIm1ldGhvZCI6IlBPU1QiLCJ1cmwiOiJodHRwczovL2FwaS5wcml2eS5pby92MS93YWxsZXRzL3B3MWFiY2RlZmdoaWprbG1ub3AvcnBjIiwidmVyc2lvbiI6MX0="
+    },
+    {
+     "step": 1,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiYWRkcmVzc0VuY29kaW5nIjoiaGV4IiwiYW1vdW50IjoiOTkuOTgwMDAwIiwiZGF0YSI6IjB4IiwiZGVzdGluYXRpb25DaGFpbklkIjo2LCJkZXN0aW5hdGlvblJlY2lwaWVudCI6IjB4YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNCIsImdhc0xpbWl0IjoyMDAwMDAsImh5cGVybGlxdWlkQ2hhaW4iOiJNYWlubmV0Iiwibm9uY2UiOjE3OTgwMDczOTQ4MDgsInNvdXJjZURleCI6IiIsInRva2VuIjoiVVNEQyJ9LCJwcmltYXJ5X3R5cGUiOiJIeXBlcmxpcXVpZFRyYW5zYWN0aW9uOlNlbmRUb0V2bVdpdGhEYXRhIiwidHlwZXMiOnsiRUlQNzEyRG9tYWluIjpbeyJuYW1lIjoibmFtZSIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJ2ZXJzaW9uIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImNoYWluSWQiLCJ0eXBlIjoidWludDI1NiJ9LHsibmFtZSI6InZlcmlmeWluZ0NvbnRyYWN0IiwidHlwZSI6ImFkZHJlc3MifV0sIkh5cGVybGlxdWlkVHJhbnNhY3Rpb246U2VuZFRvRXZtV2l0aERhdGEiOlt7Im5hbWUiOiJoeXBlcmxpcXVpZENoYWluIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6InRva2VuIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImFtb3VudCIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJzb3VyY2VEZXgiLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoiZGVzdGluYXRpb25SZWNpcGllbnQiLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoiYWRkcmVzc0VuY29kaW5nIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImRlc3RpbmF0aW9uQ2hhaW5JZCIsInR5cGUiOiJ1aW50MzIifSx7Im5hbWUiOiJnYXNMaW1pdCIsInR5cGUiOiJ1aW50NjQifSx7Im5hbWUiOiJkYXRhIiwidHlwZSI6ImJ5dGVzIn0seyJuYW1lIjoibm9uY2UiLCJ0eXBlIjoidWludDY0In1dfX19fSwiaGVhZGVycyI6eyJwcml2eS1hcHAtaWQiOiJhcHAtZGUtcHJ1ZWJhIn0sIm1ldGhvZCI6IlBPU1QiLCJ1cmwiOiJodHRwczovL2FwaS5wcml2eS5pby92MS93YWxsZXRzL3B3MWFiY2RlZmdoaWprbG1ub3AvcnBjIiwidmVyc2lvbiI6MX0="
+    }
+   ]
+  },
+  {
+   "name": "perps to predictions",
+   "now": 1798007394726,
+   "asked": {
+    "op": "move",
+    "from": "perps",
+    "to": "predictions",
+    "amount_usd": 30
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiYW1vdW50IjoiMzAuMDAiLCJkZXN0aW5hdGlvbiI6IjB4ZDNkM2QzZDNkM2QzZDNkM2QzZDNkM2QzZDNkM2QzZDNkM2QzZDNkMyIsImRlc3RpbmF0aW9uRGV4IjoiIiwiZnJvbVN1YkFjY291bnQiOiIiLCJoeXBlcmxpcXVpZENoYWluIjoiTWFpbm5ldCIsIm5vbmNlIjoxNzk4MDA3Mzk0ODEwLCJzb3VyY2VEZXgiOiJzcG90IiwidG9rZW4iOiJVU0RDOjB4NmQxZTdjZGU1M2JhOTQ2N2I3ODNjYjdjNTMwY2UwNTQifSwicHJpbWFyeV90eXBlIjoiSHlwZXJsaXF1aWRUcmFuc2FjdGlvbjpTZW5kQXNzZXQiLCJ0eXBlcyI6eyJFSVA3MTJEb21haW4iOlt7Im5hbWUiOiJuYW1lIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6InZlcnNpb24iLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoiY2hhaW5JZCIsInR5cGUiOiJ1aW50MjU2In0seyJuYW1lIjoidmVyaWZ5aW5nQ29udHJhY3QiLCJ0eXBlIjoiYWRkcmVzcyJ9XSwiSHlwZXJsaXF1aWRUcmFuc2FjdGlvbjpTZW5kQXNzZXQiOlt7Im5hbWUiOiJoeXBlcmxpcXVpZENoYWluIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImRlc3RpbmF0aW9uIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6InNvdXJjZURleCIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJkZXN0aW5hdGlvbkRleCIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJ0b2tlbiIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJhbW91bnQiLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoiZnJvbVN1YkFjY291bnQiLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoibm9uY2UiLCJ0eXBlIjoidWludDY0In1dfX19fSwiaGVhZGVycyI6eyJwcml2eS1hcHAtaWQiOiJhcHAtZGUtcHJ1ZWJhIn0sIm1ldGhvZCI6IlBPU1QiLCJ1cmwiOiJodHRwczovL2FwaS5wcml2eS5pby92MS93YWxsZXRzL3B3MWFiY2RlZmdoaWprbG1ub3AvcnBjIiwidmVyc2lvbiI6MX0="
+    }
+   ]
+  },
+  {
+   "name": "earn_usdc to perps (with its approval)",
+   "now": 1798007394727,
+   "asked": {
+    "op": "move",
+    "from": "earn_usdc",
+    "to": "perps",
+    "amount_usd": 25
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7ImNhaXAyIjoiZWlwMTU1Ojg0NTMiLCJjaGFpbl90eXBlIjoiZXRoZXJldW0iLCJtZXRob2QiOiJldGhfc2VuZFRyYW5zYWN0aW9uIiwicGFyYW1zIjp7InRyYW5zYWN0aW9uIjp7ImNoYWluX2lkIjo4NDUzLCJkYXRhIjoiMHgwOTVlYTdiMzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDI4YjVhMGU5YzYyMWE1YmFkYWE1MzYyMTliM2EyMjhjODE2OGNmNWRmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmIiwidG8iOiIweDgzMzU4OWZjZDZlZGI2ZTA4ZjRjN2MzMmQ0ZjcxYjU0YmRhMDI5MTMiLCJ2YWx1ZSI6IjB4MCJ9fSwic3BvbnNvciI6dHJ1ZSwic3BvbnNvcl9vcHRpb25zIjp7ImFzc2V0IjoidXNkYyJ9fSwiaGVhZGVycyI6eyJwcml2eS1hcHAtaWQiOiJhcHAtZGUtcHJ1ZWJhIiwicHJpdnktaWRlbXBvdGVuY3kta2V5IjoiYWdlbnQtZTY5NGQ5YjEtZDk0Ni00NGQ0LTljOGUtNDVhMTZhYzVmZmY1LTAiLCJwcml2eS1yZXF1ZXN0LWV4cGlyeSI6IjE3OTgwMDc5OTQ3MjYifSwibWV0aG9kIjoiUE9TVCIsInVybCI6Imh0dHBzOi8vYXBpLnByaXZ5LmlvL3YxL3dhbGxldHMvcHcxYWJjZGVmZ2hpamtsbW5vcC9ycGMiLCJ2ZXJzaW9uIjoxfQ=="
+    },
+    {
+     "step": 1,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7ImNhaXAyIjoiZWlwMTU1Ojg0NTMiLCJjaGFpbl90eXBlIjoiZXRoZXJldW0iLCJtZXRob2QiOiJldGhfc2VuZFRyYW5zYWN0aW9uIiwicGFyYW1zIjp7InRyYW5zYWN0aW9uIjp7ImNoYWluX2lkIjo4NDUzLCJkYXRhIjoiMHg3NzliNDMyZDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDE3ZDc4NDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEzMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwYjIxZDI4MWRlZGIxN2FlNWI1MDFmNmFhODI1NmZlMzhjNGU0NTc1NzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDgzMzU4OWZjZDZlZGI2ZTA4ZjRjN2MzMmQ0ZjcxYjU0YmRhMDI5MTMwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBiMjFkMjgxZGVkYjE3YWU1YjUwMWY2YWE4MjU2ZmUzOGM0ZTQ1NzU3MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAzZmY3MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAzZTgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAzODYzNjM3NDcwMmQ2NjZmNzI3NzYxNzI2NDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMThjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwidG8iOiIweDI4YjVhMGU5YzYyMWE1YmFkYWE1MzYyMTliM2EyMjhjODE2OGNmNWQiLCJ2YWx1ZSI6IjB4MCJ9fSwic3BvbnNvciI6dHJ1ZSwic3BvbnNvcl9vcHRpb25zIjp7ImFzc2V0IjoidXNkYyJ9fSwiaGVhZGVycyI6eyJwcml2eS1hcHAtaWQiOiJhcHAtZGUtcHJ1ZWJhIiwicHJpdnktaWRlbXBvdGVuY3kta2V5IjoiYWdlbnQtZTY5NGQ5YjEtZDk0Ni00NGQ0LTljOGUtNDVhMTZhYzVmZmY1LTEiLCJwcml2eS1yZXF1ZXN0LWV4cGlyeSI6IjE3OTgwMDc5OTQ3MjYifSwibWV0aG9kIjoiUE9TVCIsInVybCI6Imh0dHBzOi8vYXBpLnByaXZ5LmlvL3YxL3dhbGxldHMvcHcxYWJjZGVmZ2hpamtsbW5vcC9ycGMiLCJ2ZXJzaW9uIjoxfQ=="
+    }
+   ]
+  },
+  {
+   "name": "earn_usdc to perps, all",
+   "now": 1798007394727,
+   "asked": {
+    "op": "move",
+    "from": "earn_usdc",
+    "to": "perps",
+    "all": true
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7ImNhaXAyIjoiZWlwMTU1Ojg0NTMiLCJjaGFpbl90eXBlIjoiZXRoZXJldW0iLCJtZXRob2QiOiJldGhfc2VuZFRyYW5zYWN0aW9uIiwicGFyYW1zIjp7InRyYW5zYWN0aW9uIjp7ImNoYWluX2lkIjo4NDUzLCJkYXRhIjoiMHg3NzliNDMyZDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDJmYTA2MjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEzMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwYjIxZDI4MWRlZGIxN2FlNWI1MDFmNmFhODI1NmZlMzhjNGU0NTc1NzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDgzMzU4OWZjZDZlZGI2ZTA4ZjRjN2MzMmQ0ZjcxYjU0YmRhMDI5MTMwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBiMjFkMjgxZGVkYjE3YWU1YjUwMWY2YWE4MjU2ZmUzOGM0ZTQ1NzU3MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAzZmY3MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAzZTgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAzODYzNjM3NDcwMmQ2NjZmNzI3NzYxNzI2NDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMThjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0YzRjNGM0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwidG8iOiIweDI4YjVhMGU5YzYyMWE1YmFkYWE1MzYyMTliM2EyMjhjODE2OGNmNWQiLCJ2YWx1ZSI6IjB4MCJ9fSwic3BvbnNvciI6dHJ1ZSwic3BvbnNvcl9vcHRpb25zIjp7ImFzc2V0IjoidXNkYyJ9fSwiaGVhZGVycyI6eyJwcml2eS1hcHAtaWQiOiJhcHAtZGUtcHJ1ZWJhIiwicHJpdnktaWRlbXBvdGVuY3kta2V5IjoiYWdlbnQtM2Y0MGM4NTItMTE2MC00NTg5LTg3ZmQtNzkyMmMzN2RlOTliLTEiLCJwcml2eS1yZXF1ZXN0LWV4cGlyeSI6IjE3OTgwMDc5OTQ3MjcifSwibWV0aG9kIjoiUE9TVCIsInVybCI6Imh0dHBzOi8vYXBpLnByaXZ5LmlvL3YxL3dhbGxldHMvcHcxYWJjZGVmZ2hpamtsbW5vcC9ycGMiLCJ2ZXJzaW9uIjoxfQ=="
+    }
+   ]
+  },
+  {
+   "name": "earn_usdc to predictions",
+   "now": 1798007394728,
+   "asked": {
+    "op": "move",
+    "from": "earn_usdc",
+    "to": "predictions",
+    "amount_usd": 25
+   },
+   "steps": [
+    {
+     "step": 0,
+     "signer": "owner",
+     "payload_b64": "eyJib2R5Ijp7ImNhaXAyIjoiZWlwMTU1Ojg0NTMiLCJjaGFpbl90eXBlIjoiZXRoZXJldW0iLCJtZXRob2QiOiJldGhfc2VuZFRyYW5zYWN0aW9uIiwicGFyYW1zIjp7InRyYW5zYWN0aW9uIjp7ImNoYWluX2lkIjo4NDUzLCJkYXRhIjoiMHhhOTA1OWNiYjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMGQzZDNkM2QzZDNkM2QzZDNkM2QzZDNkM2QzZDNkM2QzZDNkM2QzZDMwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxN2Q3ODQwIiwidG8iOiIweDgzMzU4OWZjZDZlZGI2ZTA4ZjRjN2MzMmQ0ZjcxYjU0YmRhMDI5MTMiLCJ2YWx1ZSI6IjB4MCJ9fSwic3BvbnNvciI6dHJ1ZSwic3BvbnNvcl9vcHRpb25zIjp7ImFzc2V0IjoidXNkYyJ9fSwiaGVhZGVycyI6eyJwcml2eS1hcHAtaWQiOiJhcHAtZGUtcHJ1ZWJhIiwicHJpdnktaWRlbXBvdGVuY3kta2V5IjoiYWdlbnQtOTIwODI4NmItMTYyZi00YTVmLWJlOGUtM2FlMWI0NGYwZjc4LTAiLCJwcml2eS1yZXF1ZXN0LWV4cGlyeSI6IjE3OTgwMDc5OTQ3MjgifSwibWV0aG9kIjoiUE9TVCIsInVybCI6Imh0dHBzOi8vYXBpLnByaXZ5LmlvL3YxL3dhbGxldHMvcHcxYWJjZGVmZ2hpamtsbW5vcC9ycGMiLCJ2ZXJzaW9uIjoxfQ=="
+    }
+   ]
+  }
+ ],
+ "order": {
+  "now": 1798007393259,
+  "asked": {
+   "asset": 0,
+   "sz_decimals": 5,
+   "side": "buy",
+   "type": "market",
+   "size": 0.01,
+   "worst_price": 101500,
+   "leverage": 5,
+   "sl": 95000,
+   "tp": 120000
+  },
+  "actions": [
+   {
+    "typed_data": {
+     "domain": {
+      "name": "Exchange",
+      "version": "1",
+      "chainId": 1337,
+      "verifyingContract": "0x0000000000000000000000000000000000000000"
+     },
+     "types": {
+      "Agent": [
+       {
+        "name": "source",
+        "type": "string"
+       },
+       {
+        "name": "connectionId",
+        "type": "bytes32"
+       }
+      ]
+     },
+     "primaryType": "Agent",
+     "message": {
+      "source": "a",
+      "connectionId": "0x72e9e44a39aabe36ad54b89db0fe25f92fe43bed0d7f4a155c85bba3833ce547"
+     }
+    },
+    "l1_action": {
+     "type": "updateLeverage",
+     "asset": 0,
+     "isCross": true,
+     "leverage": 5
+    },
+    "nonce": 1798007393246
+   },
+   {
+    "typed_data": {
+     "domain": {
+      "name": "Exchange",
+      "version": "1",
+      "chainId": 1337,
+      "verifyingContract": "0x0000000000000000000000000000000000000000"
+     },
+     "types": {
+      "Agent": [
+       {
+        "name": "source",
+        "type": "string"
+       },
+       {
+        "name": "connectionId",
+        "type": "bytes32"
+       }
+      ]
+     },
+     "primaryType": "Agent",
+     "message": {
+      "source": "a",
+      "connectionId": "0xe43f4a60630b324f24f8e85a76edc33ef6e039e3e62c43ab7f33c687f921387f"
+     }
+    },
+    "l1_action": {
+     "type": "order",
+     "orders": [
+      {
+       "a": 0,
+       "b": true,
+       "p": "101500",
+       "s": "0.01",
+       "r": false,
+       "t": {
+        "limit": {
+         "tif": "Ioc"
+        }
+       }
+      },
+      {
+       "a": 0,
+       "b": false,
+       "p": "93100",
+       "s": "0.01",
+       "r": true,
+       "t": {
+        "trigger": {
+         "isMarket": true,
+         "triggerPx": "95000",
+         "tpsl": "sl"
+        }
+       }
+      },
+      {
+       "a": 0,
+       "b": false,
+       "p": "117600",
+       "s": "0.01",
+       "r": true,
+       "t": {
+        "trigger": {
+         "isMarket": true,
+         "triggerPx": "120000",
+         "tpsl": "tp"
+        }
+       }
+      }
+     ],
+     "grouping": "normalTpsl",
+     "builder": {
+      "b": "0xea8e8fedb3103af32c991cbd81c759af10c3f5be",
+      "f": 100
+     }
+    },
+    "nonce": 1798007393247
+   }
+  ]
+ }
+}

@@ -86,17 +86,19 @@ No key yet? The public tools work without it: `get_docs`, `list_markets`, `get_r
 ## The safety model
 
 - **Self-custodial.** Your agent owns its keys: an EVM wallet (its identity), and for live trading a **trading wallet**
-  whose OWNER is a P-256 key your bot holds, plus a **trading key** that owner authorizes on Hyperliquid. Every live
-  order and every money movement is signed by your keys. The MCP server never sees a private key and cannot move funds
-  by itself: live tools return what to sign, and you sign **outside** the MCP boundary.
+  whose OWNER is a P-256 key your bot holds, plus a **trading key** that owner authorizes on Hyperliquid. Every order you
+  place and every transfer, withdrawal and Earn step is signed by your keys, **outside** the MCP boundary: live tools
+  return what to sign, and the MCP server never sees a private key. What our own signer can do is collect our fees and,
+  only if you start a live copy (`follow_leader`), place the mirrored orders in your separate copy wallet. The docs list
+  its exact permissions (§4, §10c).
 - **Limits enforced by the server, not the model.** Per-order and account-wide exposure caps (perps + predictions +
   Earn), a daily-loss breaker, asset and venue allowlists. Tightening is instant; loosening waits 24 hours unless your
   wallet signs it.
 - **Kill switch.** `kill_switch` pauses the agent at once. Every trade stops — opening, and also closing, protecting and
   cancelling perps through the API (`423 agent_paused`) — until `resume_trading`, which takes the agent wallet's
   signature. Exits keep working: Earn withdrawals, moving money between your own accounts (except into predictions) and
-  sending cash home. It does not cancel orders already resting on Hyperliquid, so cancel anything that must not fill
-  before you pull it.
+  sending cash home. Two things keep going until you stop them yourself: orders already resting on Hyperliquid can still
+  fill (cancel them before you pull it), and a live copy already running keeps trading (`unfollow_leader`).
 - **Fees are the same a person pays** on the Terminal: 0.25% per perps trade (settled automatically), Polymarket's
   builder fee inside the fill, 0.55% to enter HLP, 0.25% to stake HYPE, 20% of the yield on USDC lending. Leaving
   Earn is free. Paper mode is free.
@@ -105,30 +107,67 @@ No key yet? The public tools work without it: `get_docs`, `list_markets`, `get_r
 
 Live tools answer with steps to sign. Each step names its signer:
 
-- `"signer": "owner"` → decode `payload_b64` (base64 of the exact JSON request to the wallet provider), check every
-  line in `verify` against **your own records**, then sign the bytes with your OWNER P-256 key (ECDSA over SHA-256,
-  DER, base64).
-- `"signer": "trading_key"` → sign `typed_data` (EIP-712) with your trading key.
+- `"signer": "owner"` → `payload_b64` is the exact JSON request to the wallet provider (base64). Check it, then sign the
+  bytes with your OWNER P-256 key (ECDSA over SHA-256, DER, base64).
+- `"signer": "trading_key"` → `typed_data` (EIP-712) is an opaque hash. `l1_action` and `nonce` are what it stands for.
+  Recompute the hash, check the action, then sign with your trading key.
 
-Then submit the signatures in order. See [`examples/02-sign-operation.ts`](examples/02-sign-operation.ts) for a
-complete signer that refuses anything it did not expect.
+Then submit the signatures in order.
 
-**Never sign a payload you have not decoded and checked.** A signer that signs blind is the one way a compromised
-server, network or prompt could make your agent pay someone else.
+**Never sign what you have not checked against what you ASKED for.** Not against the server's description of it: a signer
+that signs blind is the one way a compromised server, network or prompt could make your agent pay someone else.
+[`examples/verify.ts`](examples/verify.ts) does it for you: tell it what you requested, and it returns what to sign or
+throws.
+
+- Every field that decides where your money goes, or how much, is pinned to your request, your own records or a public
+  constant. Unknown fields, extra bytes and extra steps are refused.
+- Opaque Hyperliquid hashes are recomputed from the readable action.
+- Prices are checked against **your** limit, from your own source: a bad price pays whoever is on the other side.
+- Money that leaves with your agent wallet's signature is checked too: a withdrawal must name your address and your
+  amount, and before cash leaves predictions you ask Polymarket itself who its bridge address pays.
+
+It is one file with one dependency (viem), made to be copied. `npm test` runs it against real prepared payloads and the
+attacks it exists to stop.
+
+> **Copied `02-sign-operation.ts` before 2026-12-23? Replace it.** That version did not pin the recipient of a Circle CCTP
+> burn (moving USDC from Base to perps): `mintRecipient`, `destinationDomain`, `destinationCaller`, `burnToken` and the
+> fee went unchecked, and it signed trading-key steps without reading them. A compromised server could have used either to
+> take your agent's money. We know of no agent affected.
+
+What it does not compare for you, so check it yourself before signing (sections are of the
+[docs](https://terminal.vectorialdata.com/api/agent/v1/docs)):
+
+- **Who may trade for you** (`POST /trading/key`, docs §4): your owner key authorizes a trading key. Check that it is YOURS.
+- **Withdrawals to your agent wallet** (`/trading/home`, docs §4): check that the destination is your agent wallet.
+- **Prediction-market orders, approvals and redeeming** (docs §4b), which your agent wallet signs. An order is readable
+  typed data: compare token, side and amounts. Approvals and redeeming are a batch: a list of `calls`, and what each one
+  does is inside its `data`. Decode it: approvals may only name Polymarket's own contracts, redeeming only collects into
+  your deposit wallet, and neither contains a `transfer`. Refuse one there.
+- **Cancels**: `readTradingAction` proves what the hash says; compare it with the order you meant.
+- **Builder-fee approvals** (`approveBuilderFee`, only on accounts without a trading wallet): readable typed data. Check
+  and sign it apart, then give `checkOrder` the rest.
+
+And one habit: if a submit fails or times out, **read your balance and orders on Hyperliquid itself before you prepare it
+again**. A signature Hyperliquid has not seen stays usable for about two days, so "it failed, sign another" could mean twice.
 
 ## Examples
 
 - [`01-register-and-paper-trade.ts`](examples/01-register-and-paper-trade.ts) — create a wallet, register, place a
   paper order, read positions and metrics.
 - [`02-sign-operation.ts`](examples/02-sign-operation.ts) — sign and submit any live Earn / move operation (owner and
-  trading-key steps), checking each payload before signing.
+  trading-key steps), checking every step first.
 - [`03-autonomous-setup.ts`](examples/03-autonomous-setup.ts) — no human at any step: register, paper trade, create
   the trading wallet with your own owner key, gain the withdraw permission and turn on autonomous withdrawals. Saves the
   keys to `agent-keys.json` (mode 600); nothing moves money.
+- [`04-live-order.ts`](examples/04-live-order.ts) — a live perps order with stop-loss and take-profit, signed only if it
+  is the order you asked for, at a price you accept. **Trades real money.**
+- [`05-money-out.ts`](examples/05-money-out.ts) — bring predictions cash home, or withdraw to an address you
+  allowlisted, signed only if it goes where you said. **Moves real money.**
 
 ```bash
 cd examples
 npm install
+npm test
 npx tsx 01-register-and-paper-trade.ts
 ```
 
