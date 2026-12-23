@@ -5,6 +5,7 @@
 // Already registered? Set VD_API_KEY and it skips registration. Store a new key safely: it is shown ONCE.
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { call } from "./client.js";
+import { checkText } from "./verify.js";
 
 async function main() {
   let apiKey = process.env.VD_API_KEY;
@@ -16,8 +17,9 @@ async function main() {
     console.log("New agent wallet:", account.address, "(save its private key somewhere safe; it is not printed here)");
 
     // 2. Prove you control it: sign the challenge (EIP-191) and register.
-    const { nonce, message } = await call<{ nonce: string; message: string }>("POST", "/challenge", { address: account.address });
-    const signature = await account.signMessage({ message });
+    const ch = await call<{ nonce: string; message: string }>("POST", "/challenge", { address: account.address });
+    const nonce = ch.nonce;
+    const signature = await account.signMessage({ message: checkText({ text: "register" }, account.address, ch) }); // throws on any other text
     const reg = await call<{ api_key: string }>("POST", "/register", { address: account.address, nonce, signature, label: "example-bot" });
     apiKey = reg.api_key;
     console.log("Registered. Store your API key now: it is shown only once.");
