@@ -7,8 +7,10 @@ Let Claude, ChatGPT, Cursor or your own bot trade **Hyperliquid perps** and **Po
 **earn yield** (HYPE staking, HLP, USDC lending), from wallets **your agent owns**, inside limits our server enforces,
 with a kill switch.
 
-**Fully autonomous: no step needs a human.** With its own keys an agent creates its wallet, registers itself, goes
-live, trades, earns, moves money between its accounts and withdraws — nothing waits for a person's approval. API
+**Fully autonomous.** With its own keys an agent creates its wallet, registers itself, goes
+live, trades, earns, moves money between its accounts and withdraws — nothing waits for a person's approval. One
+exception: taking money out of a **copy wallet** (only if you copy a leader live) has no endpoint yet, so you write to us
+and we relay the request your owner key signs. API
 withdrawals stay off until the agent turns them on; that switch and each new withdrawal address take 24 hours, by
 design. It only needs money to start (and a little ETH for gas if it deposits from another chain). Prefer a person in
 the loop? Link a guardian who approves each withdrawal, or connect Claude or ChatGPT and approve every order. See
@@ -80,7 +82,7 @@ No key yet? The public tools work without it: `get_docs`, `list_markets`, `get_r
 | Withdraw on its own (opt-in autonomous mode) or with a human guardian's passkey | — | ✓ |
 | Limits, kill switch, key revocation, webhooks, decision log, metrics, SSE stream | ✓ | ✓ |
 
-85 tools — every endpoint of the API except the SSE stream — each with described arguments and MCP annotations
+88 tools — every endpoint of the API except the SSE stream — each with described arguments and MCP annotations
 (read-only / destructive / idempotent).
 
 ## The safety model
@@ -100,8 +102,9 @@ No key yet? The public tools work without it: `get_docs`, `list_markets`, `get_r
   sending cash home. Two things keep going until you stop them yourself: orders already resting on Hyperliquid can still
   fill (cancel them before you pull it), and a live copy already running keeps trading (`unfollow_leader`).
 - **Fees are the same a person pays** on the Terminal: 0.25% per perps trade (settled automatically), Polymarket's
-  builder fee inside the fill, 0.55% to enter HLP, 0.25% to stake HYPE, 20% of the yield on USDC lending. Leaving
-  Earn is free. Paper mode is free.
+  builder fee inside the fill, 0.55% to enter HLP, 0.25% to stake HYPE, 20% of the yield on USDC lending, 0.25% to buy HYPE
+  and 0.35% to sell it, 1% on predictions. Withdrawing from HLP, unstaking and withdrawing lent USDC are free of our fees.
+  Paper mode is free. [/fees](https://terminal.vectorialdata.com/fees) has them all.
 
 ## Signing, in one picture
 
@@ -121,35 +124,53 @@ throws.
 
 - Every field that decides where your money goes, or how much, is pinned to your request, your own records or a public
   constant. Unknown fields, extra bytes and extra steps are refused.
-- Opaque Hyperliquid hashes are recomputed from the readable action.
-- Prices are checked against **your** limit, from your own source: a bad price pays whoever is on the other side.
-- What your agent wallet signs as text (registering, gaining a permission, naming the owner key of your trading or copy wallet) is
-  rebuilt from what you asked for: one signature of that wallet can open withdrawals.
-- A close or a protection for less than your size is refused, like one for more, and so are two steps with the same nonce.
+- **Less than you asked for is refused like more**: a stop-loss for a crumb of your position, or an exit that takes out one
+  cent, would leave you believing you are covered, or out. When the Terminal works the amount out (`all`, `risk`,
+  `max_spend_usd`), you give the least you accept, from your own numbers: `at_least_usd`, `at_least_hype`, `at_least_size`.
+- Prices are checked against **yours**, from your own source, on both sides: no worse than your limit, and one that can
+  fill. A market close priced where nobody buys is a signature that does nothing.
+- Opaque Hyperliquid hashes are recomputed from the readable action. Two steps with the same nonce, or the same idempotency
+  key, are refused: the second would be dropped.
+- What your agent wallet signs as text is rebuilt from what you asked for: one signature of that wallet can open
+  withdrawals.
+- Polymarket has two kinds of market, in different contracts. The id of the outcome says which, and an order or a collection
+  must go to the right one.
 - Our builder fee may not exceed what [/fees](https://terminal.vectorialdata.com/fees) publishes.
-- Money that leaves with your agent wallet's signature is checked too: a withdrawal must name your address and your
-  amount, and before cash leaves predictions you ask Polymarket itself who its bridge address pays.
+- Before cash leaves predictions, you ask Polymarket itself who its bridge address pays.
 
-It is one file with one dependency (viem), made to be copied. `npm test` runs it against real prepared payloads and the
-attacks it exists to stop.
+| What you are about to sign | What checks it |
+|---|---|
+| Any Earn or move operation (`signatures_needed`) | `checkOperation` |
+| A perps order, a close; its TP/SL placed later; a cancel | `checkOrder`; `checkProtection`; `checkCancel` |
+| A prediction bought or sold | `checkPredictionOrder` |
+| Activating predictions (`clob_auth`, `approvals`), collecting winnings | `checkClobAuth`, `checkPredictionsBatch` |
+| Predictions cash home, a withdrawal | `checkPredictionsExit`, `checkWithdrawal` |
+| Your trading key, money home from the trading wallet (owner key) | `checkTradingKey`, `checkTradingHome` |
+| Any text (`message`): registering, a permission, the owner key of a wallet, resuming, revoking keys, removing the guardian, changing limits now | `checkText` |
 
-> **Copied `02-sign-operation.ts` before 2026-12-23? Replace it.** That version did not pin the recipient of a Circle CCTP
-> burn (moving USDC from Base to perps): `mintRecipient`, `destinationDomain`, `destinationCaller`, `burnToken` and the
-> fee went unchecked, and it signed trading-key steps without reading them. A compromised server could have used either to
-> take your agent's money. We know of no agent affected.
+It is one file with one dependency (viem), made to be copied. `npm test` runs it against real prepared payloads, the
+attacks it exists to stop, and [a server that lies in every field](examples/lies.test.ts), upwards and downwards: over
+fifteen thousand lies, each refused or explained in a short list.
 
-What it does not compare for you, so check it yourself before signing (sections are of the
-[docs](https://terminal.vectorialdata.com/api/agent/v1/docs)):
+> **Copied `verify.ts` or `02-sign-operation.ts` before `VERIFY_VERSION` 2026-12-23.3? Replace it.**
+> - `02-sign-operation.ts` before 2026-12-23 did not pin the recipient of a Circle CCTP burn (moving USDC from Base to
+>   perps) and signed trading-key steps without reading them. A compromised server could have used either to take your
+>   agent's money.
+> - The first versions of `verify.ts` accepted amounts far below what you asked for (a stop-loss or an exit for a crumb) and
+>   prices that can never fill. Nobody could take your money with that, but you could believe you were covered, or out.
+>
+> We know of no agent affected.
 
-- **Who may trade for you** (`POST /trading/key`, docs §4): your owner key authorizes a trading key. Check that it is YOURS.
-- **Withdrawals to your agent wallet** (`/trading/home`, docs §4): check that the destination is your agent wallet.
-- **Prediction-market orders, approvals and redeeming** (docs §4b), which your agent wallet signs. An order is readable
-  typed data: compare token, side and amounts. Approvals and redeeming are a batch: a list of `calls`, and what each one
-  does is inside its `data`. Decode it: approvals may only name Polymarket's own contracts, redeeming only collects into
-  your deposit wallet, and neither contains a `transfer`. Refuse one there.
-- **Cancels**: `readTradingAction` proves what the hash says; compare it with the order you meant.
+What it does not compare for you (sections are of the [docs](https://terminal.vectorialdata.com/api/agent/v1/docs)):
+
+- **Where you send money to fund it.** The address of your trading wallet comes from our answer, and only the wallet provider
+  could attest that your key owns it. So prove it: fund it with a small amount, bring part of it back with your owner key
+  (`POST /trading/home`, docs §4) and see it arrive before you send the rest. The deposit address for predictions you can
+  look up yourself: ask Polymarket with `polymarketDepositWallet(<your agent wallet>)`, as `verify.ts` explains.
 - **Builder-fee approvals** (`approveBuilderFee`, only on accounts without a trading wallet): readable typed data. Check
   and sign it apart, then give `checkOrder` the rest.
+- **What happens after you sign.** A compromised server can always keep a signature, or say it failed. Read your balance,
+  positions and orders on Hyperliquid or Polymarket, not only in our answer.
 
 And one habit: if a submit fails or times out, **read your balance and orders on Hyperliquid itself before you prepare it
 again**. A signature Hyperliquid has not seen stays usable for about two days, so "it failed, sign another" could mean twice.
@@ -157,10 +178,10 @@ again**. A signature Hyperliquid has not seen stays usable for about two days, s
 ## Examples
 
 - [`01-register-and-paper-trade.ts`](examples/01-register-and-paper-trade.ts) — create a wallet, register, place a
-  paper order, read positions and metrics.
+  paper order, read positions and metrics. Saves its keys to `agent-keys.json` (mode 600).
 - [`02-sign-operation.ts`](examples/02-sign-operation.ts) — sign and submit any live Earn / move operation (owner and
   trading-key steps), checking every step first.
-- [`03-autonomous-setup.ts`](examples/03-autonomous-setup.ts) — no human at any step: register, paper trade, create
+- [`03-autonomous-setup.ts`](examples/03-autonomous-setup.ts) — no human involved: register, paper trade, create
   the trading wallet with your own owner key, gain the withdraw permission and turn on autonomous withdrawals. Saves the
   keys to `agent-keys.json` (mode 600); nothing moves money.
 - [`04-live-order.ts`](examples/04-live-order.ts) — a live perps order with stop-loss and take-profit, signed only if it
