@@ -457,6 +457,7 @@ function rebuildAction(x: unknown): Obj {
     if (!Array.isArray(a.orders)) refuse("orders is not a list");
     const orders = a.orders.map((o) => {
       const y = exact(o, "order", ["a", "b", "p", "s", "r", "t"], ["c"]);
+      if (!isTag(y.c)) refuse("order id (cloid): it must be 0x and 32 lowercase hex digits");
       return { a: y.a, b: y.b, p: y.p, s: y.s, r: y.r, t: rebuildKind(y.t), ...(y.c === undefined ? {} : { c: y.c }) };
     });
     if (a.builder === undefined) return { type, orders, grouping: a.grouping };
@@ -641,7 +642,9 @@ function planOf(asked: Asked, mine: Mine): Expected[] {
           same(hookData, hook, "hookData (it credits YOUR trading wallet)");
           // Circle keeps this fee whole, so what you sign is what you pay: a loose ceiling here would be the price. Under $0.20
           // the USDC is burned here and waits there.
-          within(Number(maxFee as bigint) / 1e6, { min: 0.2, max: CIRCLE_FEE.delivery + usd * CIRCLE_FEE.rate }, "Circle's fee");
+          const fee = Number(maxFee as bigint) / 1e6, most = CIRCLE_FEE.delivery + usd * CIRCLE_FEE.rate;
+          if (fee > most * (1 + EPS)) refuse(`Circle's fee is ${fee}, above the ${most} this file accepts for ${usd} USDC. If the network is expensive right now, wait and prepare it again`);
+          within(fee, { min: 0.2, max: most }, "Circle's fee");
         } }];
       }
       refuse(`route ${route}: this signer does not cover it`);

@@ -655,7 +655,7 @@ describe("a signature that does nothing while you believe it did", () => {
       for (const delivery of [0.253584, 0.3]) assert.equal(move(usd, delivery + usd * 0.00013)().length, 1);
       for (const fee of [0, 0.000001, 0.19, 0.51 + usd * 0.0002, 0.51 + usd * 0.005]) refused(move(usd, fee), /Circle's fee/);
     }
-    refused(move(10_000, 50), /Circle's fee/);
+    refused(move(10_000, 50), /Circle's fee is 50, above the 2\.5 this file accepts/);
   });
   it("an address with capitals inside what Hyperliquid hashes: the signature would be another key's", () => {
     const BUILDER = getAddress("0xea8e8fedb3103af32c991cbd81c759af10c3f5be");
@@ -663,6 +663,10 @@ describe("a signature that does nothing while you believe it did", () => {
     const entry = forge(order.actions[last]!, (a) => { a.builder.b = BUILDER; });
     refused(() => checkOrder(order.asked, order.actions.map((a, i) => (i === last ? entry : a)) as never, order.now), /builder is .* lowercase/);
     refused(() => readTradingAction(entry as never, order.now), /lowercase/);
+    // Same rule for the order's own tag (cloid): Hyperliquid hashes it in lowercase too.
+    const tagged = (c: string) => () => readTradingAction(forge(order.actions[last]!, (x) => { x.orders[0].c = c; }) as never, order.now);
+    assert.equal(tagged(`0x${"ab".repeat(16)}`)().action.type, "order");
+    for (const c of [`0x${"AB".repeat(16)}`, `0X${"ab".repeat(16)}`, `0x${"ab".repeat(15)}`]) refused(tagged(c), /cloid.*lowercase/);
     const stop = { type: "order", orders: [order.actions[last]!.l1_action.orders[1]], grouping: "na" };
     const asked = { asset: 0, sz_decimals: 5, position_side: "long", size: 0.01, sl: 95_000 } as const;
     assert.equal(checkProtection(asked, one({ ...stop, builder: { b: BUILDER.toLowerCase(), f: 100 } }), order.now).length, 1);
