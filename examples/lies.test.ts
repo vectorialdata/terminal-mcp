@@ -25,7 +25,7 @@ const minutes = (l: Lie) => Math.abs(Number(l.now) - Number(l.was)) <= 60_000;
 
 /** What may arrive different, and why it cannot hurt you. A new entry here needs a reason of this kind. */
 const MAY_DIFFER: Array<{ where: RegExp; path: RegExp; ok?: (l: Lie) => boolean; why: string }> = [
-  { where: /./, path: /(^|\.)(nonce|time|timestamp|deadline|privy-request-expiry)$/, ok: minutes, why: "the server's clock, inside a window of minutes" },
+  { where: /./, path: /(^|\.)(nonce|expires_after|time|timestamp|deadline|privy-request-expiry)$/, ok: minutes, why: "the server's clock, inside a window of minutes" },
   { where: /./, path: /privy-app-id$/, ok: (l) => /^[A-Za-z0-9_-]{5,}$/.test(l.now), why: "a name: with another one the wallet provider rejects the request" },
   { where: /./, path: /privy-idempotency-key$/, ok: (l) => /^[A-Za-z0-9_-]{20,}$/.test(l.now), why: "a name: it only has to be there and be new" },
   { where: /order|HYPE/, path: /orders\.0\.c(\.removed)?$/, ok: (l) => l.now === "out" || /^0x[0-9a-f]{32}$/.test(l.now), why: "a name for the order" },
@@ -123,7 +123,7 @@ const close = (request: Any) => ({ payload_b64: Buffer.from(canonical(request)).
 /** A trading-key step with its hash recomputed. What cannot even be hashed, nobody can sign. */
 const hashed = (step: Any, told: Any) => {
   try {
-    return { ...step, ...told, typed_data: agentTypedData(told.l1_action, told.nonce) };
+    return { ...step, ...told, typed_data: agentTypedData(told.l1_action, told.nonce, told.expires_after) };
   } catch {
     throw new Refused("no hash");
   }
@@ -134,11 +134,11 @@ describe("a server that lies, in every field", () => {
     o.steps.forEach((s: Any, i: number) => {
       const check = (step: Any) => checkOperation(o.asked, o.steps.map((x: Any, j: number) => (j === i ? step : x)), mine, o.now);
       if (s.signer === "owner") survives(`${o.name} (${i})`, open(s), (told) => check({ ...s, ...close(told) }));
-      else survives(`${o.name} (${i})`, { l1_action: s.l1_action, nonce: s.nonce }, (told) => check(hashed(s, told)));
+      else survives(`${o.name} (${i})`, { l1_action: s.l1_action, nonce: s.nonce, expires_after: s.expires_after }, (told) => check(hashed(s, told)));
     });
   });
   it("a live order", () => order.actions.forEach((s: Any, i: number) =>
-    survives(`order (${i})`, { l1_action: s.l1_action, nonce: s.nonce }, (told) => checkOrder(order.asked, order.actions.map((x: Any, j: number) => (j === i ? hashed(s, told) : x)), order.now))));
+    survives(`order (${i})`, { l1_action: s.l1_action, nonce: s.nonce, expires_after: s.expires_after }, (told) => checkOrder(order.asked, order.actions.map((x: Any, j: number) => (j === i ? hashed(s, told) : x)), order.now))));
   it("a prediction, bought and sold", () => {
     const buy: AskedPrediction = { token_id: agent.token_id, side: "buy", amount_usd: 10, worst_price: 0.52, mid_price: 0.49 };
     const sell: AskedPrediction = { token_id: agent.token_id, side: "sell", shares: 12.5, worst_price: 0.48, mid_price: 0.51 };
@@ -157,15 +157,15 @@ describe("a server that lies, in every field", () => {
     survives("redeem in a new market", agent.new_market.redeem, (told) => checkPredictionsBatch({ batch: "redeem", positions: agent.new_market.redeem_positions }, told, wallet, agent.now));
   });
   it("an order sized by risk, a protection and a cancel", () => {
-    const { l1_action, nonce } = order.actions.at(-1);
+    const { l1_action, nonce, expires_after } = order.actions.at(-1);
     const [entry, sl, tp] = l1_action.orders;
     const risk = { ...order.asked, leverage: undefined, size: 0.0102, at_least_size: 0.0098 };
-    survives("order sized by risk", { l1_action, nonce }, (told) => checkOrder(risk, [hashed({}, told)], order.now));
-    const alone = (o: Any, later: number) => ({ l1_action: { ...l1_action, orders: [{ ...o, c: `0x${"ab".repeat(15)}0${later}` }], grouping: "na" }, nonce: nonce + later });
+    survives("order sized by risk", { l1_action, nonce, expires_after }, (told) => checkOrder(risk, [hashed({}, told)], order.now));
+    const alone = (o: Any, later: number) => ({ l1_action: { ...l1_action, orders: [{ ...o, c: `0x${"ab".repeat(15)}0${later}` }], grouping: "na" }, nonce: nonce + later, expires_after });
     const asked = { asset: entry.a, sz_decimals: order.asked.sz_decimals, position_side: "long", size: Number(entry.s), sl: order.asked.sl, tp: order.asked.tp } as const;
     const both = [alone(sl, 1), alone(tp, 2)];
     both.forEach((s, i) => survives(`protection order (${i})`, s, (told) => checkProtection(asked, both.map((x, j) => hashed({}, j === i ? told : x)), order.now)));
-    survives("cancel", { l1_action: { type: "cancel", cancels: [{ a: 3, o: 71 }, { a: 3, o: 72 }] }, nonce }, (told) => checkCancel({ asset: 3, order_ids: [71, 72] }, [hashed({}, told)], order.now));
+    survives("cancel", { l1_action: { type: "cancel", cancels: [{ a: 3, o: 71 }, { a: 3, o: 72 }] }, nonce, expires_after }, (told) => checkCancel({ asset: 3, order_ids: [71, 72] }, [hashed({}, told)], order.now));
   });
   it("money that leaves: predictions cash, the bridge that carries it, and a withdrawal", () => {
     const [bridge, dw] = [`0x${"b1d6".repeat(10)}`, polymarketDepositWallet(wallet)];

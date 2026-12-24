@@ -1,7 +1,8 @@
 // 04 — A LIVE perps order that your trading key signs only if it is the order you asked for, at a price YOU accept.
 //
 // Hyperliquid orders are signed as an opaque hash. POST /orders/prepare returns, next to it, the exact action
-// (`l1_action`) and its `nonce`: verify.ts rebuilds the hash from them and compares every field with your request.
+// (`l1_action`), its `nonce` and when it expires (`expires_after`): verify.ts rebuilds the hash from them and compares
+// every field with your request.
 // The price limit comes from Hyperliquid itself, not from our API: a bad price is money for whoever is on the other side.
 //
 // THIS TRADES REAL MONEY once your account is live (POST /mode): it buys ~$15 of BTC with a stop-loss and a take-profit.

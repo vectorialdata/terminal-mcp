@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { decodeFunctionData, encodeFunctionData, hashTypedData, parseAbi, type Hex } from "viem";
-import { agentTypedData, bridgeQuestion, canonical, checkCancel, checkOperation, checkOrder, checkPredictionOrder, checkPredictionsBatch, checkPredictionsExit, checkProtection, checkText, checkTradingHome, checkTradingKey, checkWithdrawal, polymarketDepositWallet, Refused, type Asked, type AskedExit, type AskedOrder, type AskedPrediction, type Mine, type Step } from "./verify.js";
+import { agentTypedData, bridgeQuestion, canonical, checkCancel, checkOperation, checkOrder, checkPredictionOrder, checkPredictionsBatch, checkPredictionsExit, checkProtection, checkText, checkTradingHome, checkTradingKey, checkWithdrawal, polymarketDepositWallet, readTradingAction, Refused, type Asked, type AskedExit, type AskedOrder, type AskedPrediction, type Mine, type Step } from "./verify.js";
 
 type Obj = Record<string, any>;
 const data = JSON.parse(readFileSync(new URL("./fixtures/prepared.json", import.meta.url), "utf8")) as {
@@ -31,7 +31,12 @@ const tamper = (s: Step, change: (req: Obj) => void): Step => {
 const forge = (step: Obj, change: (a: Obj) => void): Obj => {
   const l1_action = structuredClone(step.l1_action);
   change(l1_action);
-  return { ...step, l1_action, typed_data: agentTypedData(l1_action, step.nonce) };
+  return { ...step, l1_action, typed_data: agentTypedData(l1_action, step.nonce, step.expires_after) };
+};
+/** A step of the trading key made here: `later` milliseconds after the fixtures' clock, usable for two minutes. */
+const signed = (l1_action: Obj, later = 0) => {
+  const [nonce, expires_after] = [order.now + later, order.now + later + 120_000];
+  return { l1_action, nonce, expires_after, typed_data: agentTypedData(l1_action, nonce, expires_after) };
 };
 const refused = (run: () => unknown, why?: RegExp) =>
   assert.throws(run, (e) => e instanceof Refused && (!why || why.test(e.message)) || assert.fail(`expected Refused ${why ?? ""}, got ${String(e)}`));
@@ -272,7 +277,6 @@ describe("money that leaves: what your agent wallet signs", () => {
 });
 
 describe("rounding is a rounding, not a margin", () => {
-  const signed = (l1_action: Obj) => ({ l1_action, nonce: order.now, typed_data: agentTypedData(l1_action, order.now) });
   const asked: AskedOrder = { asset: 1, sz_decimals: 4, side: "buy", type: "limit", size: 1, worst_price: 3400.5, sl: 3200.5 };
   const build = (p: string, triggerPx: string, tag: Obj = {}, onlyEntry: Obj = {}) => {
     const exit = { a: 1, b: false, p: "3136.5", s: "1", r: true, t: { trigger: { isMarket: true, triggerPx, tpsl: "sl" } }, ...tag };
@@ -335,7 +339,7 @@ describe("the trading key never signs a hash it cannot read", () => {
     const { l1_action: _gone, ...blind } = order.actions[last]!;
     refused(() => checkOrder(order.asked, [order.actions[0], blind] as never, order.now), /no way to know/);
     const lie = structuredClone(order.actions);
-    lie[last]!.typed_data = agentTypedData({ ...lie[last]!.l1_action, grouping: "na" }, lie[last]!.nonce);
+    lie[last]!.typed_data = agentTypedData({ ...lie[last]!.l1_action, grouping: "na" }, lie[last]!.nonce, lie[last]!.expires_after);
     refused(() => checkOrder(order.asked, lie as never, order.now), /typed_data/);
   });
   it("a price beyond your limit, the attack that pays whoever is on the other side", () => refused(orderWith((a) => { a.orders[0].p = "150000"; }), /worse than your/));
@@ -388,7 +392,6 @@ describe("the trading key never signs a hash it cannot read", () => {
     const plain = (s: string) => (s.includes("e") ? Number(s).toFixed(12).replace(/0+$/, "") : s);
     let seed = 7;
     const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-    const signed = (l1_action: Obj) => ({ l1_action, nonce: order.now, typed_data: agentTypedData(l1_action, order.now) });
     // Mid price and szDecimals of BTC, ETH, SOL, APT, DOGE, STRK, PUMP and kPEPE.
     for (const [mid, d] of [[101_000, 5], [3_400, 4], [140, 2], [1.73, 2], [0.14, 0], [0.0812, 1], [0.00213, 0], [0.0045, 0]] as const) {
       for (let i = 0; i < 300; i++) {
@@ -410,7 +413,7 @@ describe("the trading key never signs a hash it cannot read", () => {
   });
   it("a protection that opens instead of closing", () => {
     const [, sl] = order.actions[last]!.l1_action.orders;
-    const step = (o: Obj, later = 0) => { const l1_action = { type: "order", orders: [o], grouping: "na" }; const nonce = order.now + later; return { l1_action, nonce, typed_data: agentTypedData(l1_action, nonce) }; };
+    const step = (o: Obj, later = 0) => signed({ type: "order", orders: [o], grouping: "na" }, later);
     const asked = { asset: 0, sz_decimals: 5, position_side: "long", size: 0.01, sl: 95_000 } as const;
     assert.equal(checkProtection(asked, [step(sl)], order.now).length, 1);
     refused(() => checkProtection(asked, [step({ ...sl, r: false })], order.now));
@@ -427,7 +430,7 @@ describe("the trading key never signs a hash it cannot read", () => {
     refused(() => checkProtection({ ...asked, tp: 105_000 }, [step({ ...sl, c: one }), step({ ...tp, c: two, s: "0.00001" }, 1)], order.now), /tp size/);
   });
   it("a close for a crumb of your position", () => {
-    const close = (s: string) => { const l1_action = { type: "order", orders: [{ a: 0, b: false, p: "98000", s, r: true, t: { limit: { tif: "Ioc" } }, c: `0x${"ab".repeat(16)}` }], grouping: "na" }; return [{ l1_action, nonce: order.now, typed_data: agentTypedData(l1_action, order.now) }]; };
+    const close = (s: string) => [signed({ type: "order", orders: [{ a: 0, b: false, p: "98000", s, r: true, t: { limit: { tif: "Ioc" } }, c: `0x${"ab".repeat(16)}` }], grouping: "na" })];
     const asked = { asset: 0, sz_decimals: 5, side: "sell", type: "market", size: 0.01, worst_price: 98_000, mid_price: 100_000, reduce_only: true } as const;
     assert.equal(checkOrder(asked, close("0.01"), order.now).length, 1);
     for (const s of ["0.00001", "0.00999", "0.01001"]) refused(() => checkOrder(asked, close(s), order.now), /size is .*, expected 0.01/);
@@ -503,12 +506,65 @@ describe("the texts your agent wallet signs", () => {
   });
 });
 
+// Hyperliquid takes a signature without an expiry for about two days. A compromised server could say "it failed", keep the
+// order you signed and send it when the market has moved to where it hurts you most.
+describe("a signature of your trading key that outlives its moment", () => {
+  const WITHOUT_EXPIRY = "0xe43f4a60630b324f24f8e85a76edc33ef6e039e3e62c43ab7f33c687f921387f";
+  const last = order.actions.length - 1;
+  const hlp = op("HLP withdraw all");
+  const told = (step: Obj, expires_after: unknown): Obj => {
+    try {
+      return { ...step, expires_after, typed_data: agentTypedData(step.l1_action, step.nonce, expires_after as number) };
+    } catch {
+      return { ...step, expires_after };
+    }
+  };
+  const orderFor = (at: unknown, now = order.now) => () => checkOrder(order.asked, order.actions.map((a, i) => (i === last ? told(a, at) : a)) as never, now);
+  const hlpFor = (at: unknown) => () => checkOperation(hlp.asked, hlp.steps.map((s) => told(s, at)) as never, mine, hlp.now);
+
+  it("without an expiry, or with something that is not one", () => {
+    for (const at of [undefined, null, "", 0, -1, 1.5, String(order.now + 60_000), [order.now + 60_000], Number.MAX_SAFE_INTEGER, Infinity, NaN]) refused(orderFor(at), /expires_after/);
+    refused(hlpFor(undefined), /two days/);
+  });
+  it("an order usable for more than three minutes; an operation, for more than nine", () => {
+    for (const minutes of [1, 2, 3]) assert.equal(orderFor(order.now + minutes * 60_000)().length, order.actions.length);
+    for (const minutes of [3.01, 5, 60, 2_880]) refused(orderFor(order.now + minutes * 60_000), /more than 3 minutes away/);
+    assert.equal(hlpFor(hlp.now + 9 * 60_000)().length, 1);
+    for (const minutes of [9.01, 60, 2_880]) refused(hlpFor(hlp.now + minutes * 60_000), /more than 9 minutes away/);
+  });
+  it("one that has already expired: it would do nothing", () => {
+    refused(orderFor(order.now - 1), /has passed/);
+    refused(orderFor(order.now + 60_000, order.now + 60_000), /has passed/);
+  });
+  it("the hash is the one of THAT expiry: no other fits, and none is not the same as this one", () => {
+    const step = order.actions[last]!;
+    refused(() => checkOrder(order.asked, order.actions.map((a, i) => (i === last ? { ...step, expires_after: step.expires_after - 1 } : a)) as never, order.now), /typed_data/);
+    // The hash the Terminal made for this same action before expiries existed (nothing after the nonce but "no vault").
+    refused(() => checkOrder(order.asked, order.actions.map((a, i) => (i === last ? { ...step, typed_data: { ...step.typed_data, message: { source: "a", connectionId: WITHOUT_EXPIRY } } } : a)) as never, order.now), /typed_data/);
+  });
+  it("an action read apart, without a door of its own", () => {
+    const step = order.actions[0]!;
+    assert.equal(readTradingAction(told(step, order.now + 9 * 60_000) as never, order.now).action.type, "updateLeverage");
+    for (const at of [undefined, order.now - 1, order.now + 9 * 60_000 + 1]) refused(() => readTradingAction(told(step, at) as never, order.now), /expires_after/);
+  });
+  it("a leverage change, a protection and a cancel expire too", () => {
+    refused(() => checkOrder(order.asked, [told(order.actions[0]!, undefined), order.actions[last]] as never, order.now), /expires_after/);
+    const cancel = signed({ type: "cancel", cancels: [{ a: 0, o: 7 }] });
+    assert.equal(checkCancel({ asset: 0, order_ids: [7] }, [cancel], order.now).length, 1);
+    refused(() => checkCancel({ asset: 0, order_ids: [7] }, [told(cancel, order.now + 600_000)] as never, order.now), /3 minutes/);
+    const stop = signed({ type: "order", orders: [order.actions[last]!.l1_action.orders[1]], grouping: "na" });
+    const asked = { asset: 0, sz_decimals: 5, position_side: "long", size: 0.01, sl: 95_000 } as const;
+    assert.equal(checkProtection(asked, [stop], order.now).length, 1);
+    refused(() => checkProtection(asked, [told(stop, order.now + 600_000)] as never, order.now), /3 minutes/);
+  });
+});
+
 // After the reports of 2026-12-23 we looked for their whole family: signatures that take nothing from you and still leave you
 // where you did not want to be, because you believe something happened.
 const plainNumber = (n: number) => (String(n).includes("e") ? n.toFixed(8).replace(/0+$/, "") : String(n));
 describe("a signature that does nothing while you believe it did", () => {
-  const signed = (l1_action: Obj) => [{ l1_action, nonce: order.now, typed_data: agentTypedData(l1_action, order.now) }];
-  const entry = (o: Obj) => signed({ type: "order", orders: [{ a: 0, b: false, p: "98500", s: "0.01", r: true, t: { limit: { tif: "Ioc" } }, ...o }], grouping: "na" });
+  const one = (l1_action: Obj) => [signed(l1_action)];
+  const entry = (o: Obj) => one({ type: "order", orders: [{ a: 0, b: false, p: "98500", s: "0.01", r: true, t: { limit: { tif: "Ioc" } }, ...o }], grouping: "na" });
   const close: AskedOrder = { asset: 0, sz_decimals: 5, side: "sell", type: "market", size: 0.01, worst_price: 98_000, mid_price: 100_000, reduce_only: true };
 
   it("a close at a price nobody will pay", () => {
@@ -557,12 +613,12 @@ describe("a signature that does nothing while you believe it did", () => {
     for (const sz_decimals of [0, 1, -1, 7, 12, 2.5, NaN, "5"]) refused(() => checkOrder({ ...close, size: 0.00015, sz_decimals: sz_decimals as never }, entry({ s: "0.5" }), order.now));
     // The cheapest prices Hyperliquid has: a stop at half of 0.0001 is still a rounding away, not a refusal.
     const coin = { asset: 5, sz_decimals: 0, position_side: "long", size: 90_000, sl: 0.0000495 } as const;
-    checkProtection(coin, signed({ type: "order", orders: [{ a: 5, b: false, p: "0.000049", s: "90000", r: true, t: { trigger: { isMarket: true, triggerPx: "0.00005", tpsl: "sl" } } }], grouping: "na" }), order.now);
+    checkProtection(coin, one({ type: "order", orders: [{ a: 5, b: false, p: "0.000049", s: "90000", r: true, t: { trigger: { isMarket: true, triggerPx: "0.00005", tpsl: "sl" } } }], grouping: "na" }), order.now);
     const cheap: AskedOrder = { asset: 3, sz_decimals: 6, side: "buy", type: "limit", size: 1, worst_price: 0.002 };
-    refused(() => checkOrder(cheap, signed({ type: "order", orders: [{ a: 3, b: true, p: "1", s: "1", r: false, t: { limit: { tif: "Gtc" } } }], grouping: "na" }), order.now), /does not fit a price/);
+    refused(() => checkOrder(cheap, one({ type: "order", orders: [{ a: 3, b: true, p: "1", s: "1", r: false, t: { limit: { tif: "Gtc" } } }], grouping: "na" }), order.now), /does not fit a price/);
   });
   it("a stop written in a way Hyperliquid rejects", () => {
-    const stop = (triggerPx: string, p = "93100", s = "0.01") => signed({ type: "order", orders: [{ a: 0, b: false, p, s, r: true, t: { trigger: { isMarket: true, triggerPx, tpsl: "sl" } } }], grouping: "na" });
+    const stop = (triggerPx: string, p = "93100", s = "0.01") => one({ type: "order", orders: [{ a: 0, b: false, p, s, r: true, t: { trigger: { isMarket: true, triggerPx, tpsl: "sl" } } }], grouping: "na" });
     const asked = { asset: 0, sz_decimals: 5, position_side: "long", size: 0.01, sl: 95_000 } as const;
     assert.equal(checkProtection(asked, stop("95000"), order.now).length, 1);
     for (const t of ["95000.0", "095000", "95000.3"]) refused(() => checkProtection(asked, stop(t), order.now), /Hyperliquid would reject it|not a positive amount/);
@@ -603,7 +659,7 @@ describe("a signature that does nothing while you believe it did", () => {
     for (const v of ["", null, "x"]) refused(() => checkOperation(o.asked, [o.steps[0]!, tamper(o.steps[1]!, (r) => { r.headers["privy-idempotency-key"] = v; })], mine, o.now), /idempotency-key is missing/);
   });
   it("a cancel of other orders, of fewer or of more", () => {
-    const cancel = (...ids: number[]) => signed({ type: "cancel", cancels: ids.map((o) => ({ a: 0, o })) });
+    const cancel = (...ids: number[]) => one({ type: "cancel", cancels: ids.map((o) => ({ a: 0, o })) });
     assert.equal(checkCancel({ asset: 0, order_ids: [71, 72] }, cancel(72, 71), order.now).length, 1);
     for (const ids of [[71], [71, 73], [71, 72, 73], [71, 71]]) refused(() => checkCancel({ asset: 0, order_ids: [71, 72] }, cancel(...ids), order.now));
     refused(() => checkCancel({ asset: 1, order_ids: [71] }, cancel(71), order.now), /another market/);
