@@ -8,9 +8,7 @@ Let Claude, ChatGPT, Cursor or your own bot trade **Hyperliquid perps** and **Po
 with a kill switch.
 
 **Fully autonomous.** With its own keys an agent creates its wallet, registers itself, goes
-live, trades, earns, moves money between its accounts and withdraws — nothing waits for a person's approval. One
-exception: taking money out of a **copy wallet** (only if you copy a leader live) has no endpoint yet, so you write to us
-and we relay the request your owner key signs. API
+live, trades, earns, moves money between its accounts and withdraws — nothing waits for a person's approval. API
 withdrawals stay off until the agent turns them on; that switch and each new withdrawal address take 24 hours, by
 design. It only needs money to start (and a little ETH for gas if it deposits from another chain). Prefer a person in
 the loop? Link a guardian who approves each withdrawal, or connect Claude or ChatGPT and approve every order. See
@@ -82,7 +80,7 @@ No key yet? The public tools work without it: `get_docs`, `list_markets`, `get_r
 | Withdraw on its own (opt-in autonomous mode) or with a human guardian's passkey | — | ✓ |
 | Limits, kill switch, key revocation, webhooks, decision log, metrics, SSE stream | ✓ | ✓ |
 
-88 tools — every endpoint of the API except the SSE stream — each with described arguments and MCP annotations
+89 tools — every endpoint of the API except the SSE stream — each with described arguments and MCP annotations
 (read-only / destructive / idempotent).
 
 ## The safety model
