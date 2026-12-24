@@ -6,8 +6,8 @@
 //      even if it is harmless on its own.
 //   2. Every field that decides where your money goes, or how much, is pinned: to your request, to your own records
 //      (`Mine`) or to a public constant below. An unknown field, an extra byte or a missing step is a refusal.
-//   3. Opaque Hyperliquid hashes are recomputed here from the readable action (`l1_action` + `nonce`). If they do not
-//      match, or the readable action is missing, it is a refusal.
+//   3. Opaque Hyperliquid hashes are recomputed here from the readable action (`l1_action` + `nonce` + `expires_after`). If
+//      they do not match, the readable action is missing or it does not expire within minutes, it is a refusal.
 //   4. You sign what THIS file rebuilt, never the object that arrived.
 //
 // Prices are not on that list because no constant can pin them: bring your own limit from your own source (example 04
@@ -18,7 +18,7 @@ import { createHash } from "node:crypto";
 import { concat, decodeFunctionData, encodeAbiParameters, encodeFunctionData, getCreate2Address, keccak256, pad, parseAbi, toHex, type Hex } from "viem";
 
 /** Compare it with the one in github.com/vectorialdata/terminal-mcp: if yours is older, replace the file. */
-export const VERIFY_VERSION = "2026-12-23.3";
+export const VERIFY_VERSION = "2026-12-23.4";
 
 // ─── WHAT YOU KNOW ──────────────────────────────────────────────────────────
 
@@ -92,7 +92,7 @@ export type AskedProtection = {
 
 // ─── WHAT ARRIVES ───────────────────────────────────────────────────────────
 
-type TradingStep = { typed_data: unknown; l1_action?: unknown; nonce?: unknown };
+type TradingStep = { typed_data: unknown; l1_action?: unknown; nonce?: unknown; expires_after?: unknown };
 export type Step =
   | { step: number; signer: "owner"; payload_b64: string }
   | ({ step: number; signer: "trading_key" } & TradingStep);
@@ -287,6 +287,18 @@ function freshNonce(x: unknown, now: number, minutes = 10): number {
   return n;
 }
 
+/** How long a signature of your trading key may stay usable, in minutes: what the Terminal needs to receive it and send it,
+ *  plus one for your clock. Without this, whoever takes our server could keep an order you signed for two days and send it
+ *  when the price suits them. */
+const USABLE = { order: 3, operation: 9 } as const;
+function expiry(x: unknown, now: number, minutes: number): number {
+  if (x === undefined) refuse("a trading-key step without `expires_after`: Hyperliquid would take it for about two days");
+  const at = integer(x, "expires_after");
+  if (at <= now) refuse(`expires_after ${at} has passed (is your clock right?): prepare again`);
+  if (at > now + minutes * 60_000) refuse(`expires_after ${at} is more than ${minutes} minutes away`);
+  return at;
+}
+
 /** A contract call, read and encoded again from what was read: no trailing bytes, no odd offsets. */
 function readCall(abi: unknown, data: unknown, to: string): { functionName: string; args: unknown[]; data: Hex } {
   let call: { functionName: string; args: readonly unknown[] };
@@ -368,7 +380,7 @@ function readOwner(payload_b64: string, mine: Mine, now: number): Read {
 
 // ─── HYPERLIQUID'S OPAQUE ACTIONS ───────────────────────────────────────────
 // Orders, cancels, leverage and vault transfers are signed as a hash (`connectionId`) of the action in msgpack plus its
-// nonce. The hash says nothing, so it is recomputed from the readable action. If this encoder were ever wrong the hashes
+// nonce and the time it expires. The hash says nothing, so it is recomputed from the readable action. If this encoder were ever wrong the hashes
 // would differ and it would refuse: it fails closed.
 
 function msgpack(x: unknown): number[] {
@@ -406,9 +418,10 @@ export type AgentTypedData = {
   message: { source: "a"; connectionId: Hex };
 };
 
-/** The EIP-712 payload Hyperliquid mainnet expects for this action and nonce (no vault, no expiry). */
-export function agentTypedData(action: Obj, nonce: number): AgentTypedData {
-  const connectionId = keccak256(concat([Uint8Array.from(msgpack(action)), Uint8Array.from(bigEndian(nonce, 8)), Uint8Array.from([0])]));
+/** The EIP-712 payload Hyperliquid mainnet expects for this action, nonce and expiry: a 0x00 says "no vault", and another
+ *  one goes before the expiry. Hyperliquid hashes them again, so nobody can change or drop the expiry you signed. */
+export function agentTypedData(action: Obj, nonce: number, expiresAfter: number): AgentTypedData {
+  const connectionId = keccak256(Uint8Array.from([...msgpack(action), ...bigEndian(nonce, 8), 0, 0, ...bigEndian(expiresAfter, 8)]));
   return { domain: EXCHANGE_DOMAIN, types: AGENT_TYPES, primaryType: "Agent", message: { source: "a", connectionId } };
 }
 
@@ -447,11 +460,11 @@ function rebuildKind(t: unknown): Obj {
   return { trigger: { isMarket: g.isMarket, triggerPx: g.triggerPx, tpsl: g.tpsl } };
 }
 
-function readTrading(s: TradingStep, now: number): Read {
+function readTrading(s: TradingStep, now: number, minutes: number): Read {
   if (s.l1_action === undefined || s.nonce === undefined) refuse("a trading-key step without its readable action (l1_action, nonce): there is no way to know what it does");
   const action = rebuildAction(s.l1_action);
   const nonce = freshNonce(s.nonce, now);
-  const typedData = agentTypedData(action, nonce);
+  const typedData = agentTypedData(action, nonce, expiry(s.expires_after, now, minutes));
   const got = exact(s.typed_data, "typed_data", ["domain", "types", "primaryType", "message"]);
   same(got, typedData, "typed_data (the hash of the action shown)");
   return { name: String(action.type), fields: action, toSign: { signer: "trading_key", typedData }, nonce };
@@ -762,7 +775,7 @@ export function checkOperation(asked: Asked, steps: Step[], mine: Mine, now = Da
   if (!Array.isArray(steps) || steps.length === 0) refuse("no steps");
   const sorted = [...steps].sort((a, b) => a.step - b.step);
   sorted.forEach((s, i) => { if (s.step !== i) refuse(`step numbers are not 0…${steps.length - 1}`); });
-  return follow(planOf(asked, mine), sorted.map((s) => (s.signer === "owner" ? readOwner(s.payload_b64, mine, now) : s.signer === "trading_key" ? readTrading(s, now) : refuse("unknown signer"))));
+  return follow(planOf(asked, mine), sorted.map((s) => (s.signer === "owner" ? readOwner(s.payload_b64, mine, now) : s.signer === "trading_key" ? readTrading(s, now, USABLE.operation) : refuse("unknown signer"))));
 }
 
 /** How far Hyperliquid's price rules can move `price`: it is rounded twice, to 5 significant figures and then to
@@ -875,7 +888,7 @@ export function checkProtection(asked: AskedProtection, actions: TradingStep[], 
 
 function signTrading(plan: Expected[], actions: TradingStep[], now: number): TradingSignature[] {
   if (!Array.isArray(actions) || actions.length === 0) refuse("nothing to sign (is this a paper account?)");
-  return follow(plan, actions.map((a) => readTrading(a, now))) as TradingSignature[];
+  return follow(plan, actions.map((a) => readTrading(a, now, USABLE.order))) as TradingSignature[];
 }
 
 /** Where Polymarket's bridge can deliver: USDC on these chains, and on Hyperliquid (1337). */
@@ -1152,6 +1165,6 @@ export function checkCancel(asked: { asset: number; order_ids: number[] }, actio
 /** Proves that a trading-key hash is the action shown, for anything without a door above. Compare `action` with what you
  *  meant before signing `typedData`. */
 export function readTradingAction(step: TradingStep, now = Date.now()): { action: Obj; typedData: AgentTypedData } {
-  const r = readTrading(step, now);
+  const r = readTrading(step, now, USABLE.operation);
   return { action: r.fields, typedData: (r.toSign as TradingSignature).typedData };
 }

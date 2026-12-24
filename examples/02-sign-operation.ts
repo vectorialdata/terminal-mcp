@@ -5,8 +5,8 @@
 // You sign EVERY step, in order, and POST /operations/submit within 5 minutes.
 //
 //   · owner steps: `payload_b64` is base64 of the exact JSON request to the wallet provider, signed with your OWNER P-256 key.
-//   · trading_key steps: `typed_data` is an opaque hash; `l1_action` and `nonce` are what it stands for. The hash is
-//     recomputed here, so what you read is what you sign.
+//   · trading_key steps: `typed_data` is an opaque hash; `l1_action`, `nonce` and `expires_after` are what it stands
+//     for. The hash is recomputed here, so what you read is what you sign, and it is worth nothing in a few minutes.
 //
 // The checks live in verify.ts. They compare each step with what you ASKED for, not with what the server says it is doing.
 // A signer that signs blind is the one way a compromised server, network or prompt could make your agent pay someone else.

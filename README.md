@@ -112,8 +112,8 @@ Live tools answer with steps to sign. Each step names its signer:
 
 - `"signer": "owner"` → `payload_b64` is the exact JSON request to the wallet provider (base64). Check it, then sign the
   bytes with your OWNER P-256 key (ECDSA over SHA-256, DER, base64).
-- `"signer": "trading_key"` → `typed_data` (EIP-712) is an opaque hash. `l1_action` and `nonce` are what it stands for.
-  Recompute the hash, check the action, then sign with your trading key.
+- `"signer": "trading_key"` → `typed_data` (EIP-712) is an opaque hash. `l1_action`, `nonce` and `expires_after`
+  are what it stands for. Recompute the hash, check the action, then sign with your trading key.
 
 Then submit the signatures in order.
 
@@ -131,6 +131,9 @@ throws.
   fill. A market close priced where nobody buys is a signature that does nothing.
 - Opaque Hyperliquid hashes are recomputed from the readable action. Two steps with the same nonce, or the same idempotency
   key, are refused: the second would be dropped.
+- **What your trading key signs must expire within minutes** (3 for an order, 9 for an Earn step). The time is inside the
+  hash, so nobody can change it. Without it, Hyperliquid takes a signature for about two days: a compromised server could
+  keep your order and send it when the price suits someone else.
 - What your agent wallet signs as text is rebuilt from what you asked for: one signature of that wallet can open
   withdrawals.
 - Polymarket has two kinds of market, in different contracts. The id of the outcome says which, and an order or a collection
@@ -152,12 +155,14 @@ It is one file with one dependency (viem), made to be copied. `npm test` runs it
 attacks it exists to stop, and [a server that lies in every field](examples/lies.test.ts), upwards and downwards: over
 fifteen thousand lies, each refused or explained in a short list.
 
-> **Copied `verify.ts` or `02-sign-operation.ts` before `VERIFY_VERSION` 2026-12-23.3? Replace it.**
+> **Copied `verify.ts` or `02-sign-operation.ts` before `VERIFY_VERSION` 2026-12-23.4? Replace it.**
 > - `02-sign-operation.ts` before 2026-12-23 did not pin the recipient of a Circle CCTP burn (moving USDC from Base to
 >   perps) and signed trading-key steps without reading them. A compromised server could have used either to take your
 >   agent's money.
 > - The first versions of `verify.ts` accepted amounts far below what you asked for (a stop-loss or an exit for a crumb) and
 >   prices that can never fill. Nobody could take your money with that, but you could believe you were covered, or out.
+> - Up to 2026-12-23.3 it did not know that signatures expire, and it now refuses every step of your trading key: the hash
+>   changed.
 >
 > We know of no agent affected.
 
@@ -169,11 +174,13 @@ What it does not compare for you (sections are of the [docs](https://terminal.ve
   look up yourself: ask Polymarket with `polymarketDepositWallet(<your agent wallet>)`, as `verify.ts` explains.
 - **Builder-fee approvals** (`approveBuilderFee`, only on accounts without a trading wallet): readable typed data. Check
   and sign it apart, then give `checkOrder` the rest.
-- **What happens after you sign.** A compromised server can always keep a signature, or say it failed. Read your balance,
-  positions and orders on Hyperliquid or Polymarket, not only in our answer.
+- **What happens after you sign.** A compromised server can always keep a signature for as long as it lasts, or say it
+  failed. Read your balance, positions and orders on Hyperliquid or Polymarket, not only in our answer.
 
 And one habit: if a submit fails or times out, **read your balance and orders on Hyperliquid itself before you prepare it
-again**. A signature Hyperliquid has not seen stays usable for about two days, so "it failed, sign another" could mean twice.
+again**, or "it failed, sign another" could mean twice. An order nobody sent dies in minutes. What you sign as readable
+Hyperliquid typed data (a withdrawal, staking, moving USDC) stays usable for about two days: Hyperliquid allows no expiry
+there.
 
 ## Examples
 
