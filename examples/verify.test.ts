@@ -6,15 +6,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { decodeFunctionData, encodeFunctionData, hashTypedData, parseAbi, type Hex } from "viem";
-import { agentTypedData, bridgeQuestion, canonical, checkOperation, checkOrder, checkPredictionsExit, checkProtection, checkText, checkWithdrawal, polymarketDepositWallet, Refused, type Asked, type AskedExit, type AskedOrder, type Mine, type Step } from "./verify.js";
+import { agentTypedData, bridgeQuestion, canonical, checkCancel, checkOperation, checkOrder, checkPredictionOrder, checkPredictionsBatch, checkPredictionsExit, checkProtection, checkText, checkTradingHome, checkTradingKey, checkWithdrawal, polymarketDepositWallet, Refused, type Asked, type AskedExit, type AskedOrder, type AskedPrediction, type Mine, type Step } from "./verify.js";
 
 type Obj = Record<string, any>;
 const data = JSON.parse(readFileSync(new URL("./fixtures/prepared.json", import.meta.url), "utf8")) as {
   mine: Required<Mine>;
   operations: Array<{ name: string; now: number; asked: Asked; steps: Step[] }>;
   order: { now: number; asked: AskedOrder; actions: Obj[] };
+  agent: Obj;
 };
-const { mine, operations, order } = data;
+const { mine, operations, order, agent: signer } = data;
 const ATTACKER = `0x${"bad0".repeat(10)}`;
 
 const op = (name: string) => structuredClone(operations.find((o) => o.name === name) ?? assert.fail(name));
@@ -214,7 +215,8 @@ describe("money that leaves: what your agent wallet signs", () => {
 
   it("the batch the Terminal prepares passes, and what you sign is the same hash", () => {
     assert.equal(hashTypedData(exit()), hashTypedData(batch().typed_data as never));
-    exit(undefined, { recipient: agent, chain: "base", all: true });
+    exit(undefined, { recipient: agent, chain: "base", all: true, at_least_usd: 49 });
+    refused(() => exit(undefined, { recipient: agent, chain: "base", all: true, at_least_usd: 51 }), /less than the 51/);
   });
   const second = { target: PUSD, value: "0", data: pay(ATTACKER, 1) };
   for (const [what, change] of Object.entries<(td: Obj) => void>({
@@ -294,8 +296,8 @@ describe("rounding is a rounding, not a margin", () => {
     refused(() => checkOrder(asked, build("3400.5", "3200.5", { c: `0x${"ab".repeat(16)}` }), order.now), /client order id on a stop-loss/);
   });
   it("buying HYPE at an absurd price with an absurd size is refused", () => {
-    const act = { type: "order", orders: [{ a: 10107, b: true, p: "0.0000004", s: "1000000000000", r: false, t: { limit: { tif: "Ioc" } } }], grouping: "na" };
-    refused(() => checkOperation({ op: "buy_hype", amount_usd: 50, max_price: 100 }, [{ step: 0, signer: "trading_key", ...signed(act) }] as never, mine, order.now), /order value/);
+    const act = { type: "order", orders: [{ a: 10107, b: true, p: "0.000004", s: "100000000000", r: false, t: { limit: { tif: "Ioc" } } }], grouping: "na" };
+    refused(() => checkOperation({ op: "buy_hype", amount_usd: 50, max_price: 100, mid_price: 0.000004 }, [{ step: 0, signer: "trading_key", ...signed(act) }] as never, mine, order.now), /order value/);
   });
 });
 
@@ -403,7 +405,7 @@ describe("the trading key never signs a hash it cannot read", () => {
       const [limit, amount_usd] = [15 + 60 * random(), Math.floor(100_000 * random() * 100) / 100 + 20];
       const s = Math.floor((amount_usd / limit) * 100) / 100;
       const steps = [{ ...(forge(buy.steps[last]!, (a) => { a.orders[0].p = wire(limit, 2, 8); a.orders[0].s = String(s); }) as Step), step: 0 }];
-      assert.equal(checkOperation({ op: "buy_hype", amount_usd, max_price: 100 }, steps, mine, buy.now).length, 1);
+      assert.equal(checkOperation({ op: "buy_hype", amount_usd, max_price: 100, mid_price: limit / 1.01 }, steps, mine, buy.now).length, 1);
     }
   });
   it("a protection that opens instead of closing", () => {
@@ -421,14 +423,14 @@ describe("the trading key never signs a hash it cannot read", () => {
     refused(() => checkProtection({ ...asked, tp: 105_000 }, both(one, one), order.now), /same client order id twice/);
     refused(() => checkProtection({ ...asked, tp: 105_000 }, both(one, two, 0), order.now), /nonce \d+ twice/);
     // Reported 2026-12-23: a stop for a crumb of the position passed, and you would believe you were covered.
-    for (const s of ["0.00001", "0.00999", "0.01001", "10"]) refused(() => checkProtection(asked, [step({ ...sl, s })], order.now), /sl size is .*, you asked for 0.01/);
+    for (const s of ["0.00001", "0.00999", "0.01001", "10"]) refused(() => checkProtection(asked, [step({ ...sl, s })], order.now), /sl size is .*, expected 0.01/);
     refused(() => checkProtection({ ...asked, tp: 105_000 }, [step({ ...sl, c: one }), step({ ...tp, c: two, s: "0.00001" }, 1)], order.now), /tp size/);
   });
   it("a close for a crumb of your position", () => {
     const close = (s: string) => { const l1_action = { type: "order", orders: [{ a: 0, b: false, p: "98000", s, r: true, t: { limit: { tif: "Ioc" } }, c: `0x${"ab".repeat(16)}` }], grouping: "na" }; return [{ l1_action, nonce: order.now, typed_data: agentTypedData(l1_action, order.now) }]; };
-    const asked = { asset: 0, sz_decimals: 5, side: "sell", type: "market", size: 0.01, worst_price: 98_000, reduce_only: true } as const;
+    const asked = { asset: 0, sz_decimals: 5, side: "sell", type: "market", size: 0.01, worst_price: 98_000, mid_price: 100_000, reduce_only: true } as const;
     assert.equal(checkOrder(asked, close("0.01"), order.now).length, 1);
-    for (const s of ["0.00001", "0.00999", "0.01001"]) refused(() => checkOrder(asked, close(s), order.now), /size is .*, you asked for 0.01/);
+    for (const s of ["0.00001", "0.00999", "0.01001"]) refused(() => checkOrder(asked, close(s), order.now), /size is .*, expected 0.01/);
   });
   it("a builder fee above the published one: 0.20% on spot sales, 0.10% on perps", () => {
     for (const name of ["sell HYPE", "sell all HYPE"]) {
@@ -486,8 +488,198 @@ describe("the texts your agent wallet signs", () => {
     refused(() => checkText({ text: "register" }, agent, text("Agent Registration", REGISTER, agent, undefined, "f".repeat(32)), now), /not the one/);
     refused(() => checkText({ text: "register" }, agent, text("Agent Registration", REGISTER, agent, "2026-12-23T19:40:00.000Z"), now), /the text is from/);
   });
+  it("resuming, revoking keys, removing the guardian and changing limits: each with its own text", () => {
+    const hash = "019d534418947ee633257f8729b40598"; // sha256 of {"max_daily_loss_usd":50,"max_order_notional_usd":500}, 32 digits
+    const limits = { max_order_notional_usd: 500, max_daily_loss_usd: 50 };
+    const change = (h: string) => text("Immediate Limits Change", ["Signing this message applies ONE limits change immediately, skipping", `the 24h loosening delay. Patch hash: ${h}.`, "Withdrawal allowlist additions still mature 24h regardless."]);
+    assert.equal(checkText({ text: "limits_change", limits }, agent, change(hash), now), change(hash).message);
+    refused(() => checkText({ text: "limits_change", limits: { ...limits, max_order_notional_usd: 5_000_000 } }, agent, change(hash), now), /not the one/);
+    refused(() => checkText({ text: "limits_change", limits: {} }, agent, change(hash), now), /limits you sent/);
+    for (const t of ["resume", "revoke_keys", "remove_guardian"] as const) refused(() => checkText({ text: t }, agent, text("Enable Withdrawals", WITHDRAW), now), /not the one/);
+  });
   it("what is missing, malformed or unknown is refused", () => {
     for (const answer of [{}, { nonce }, { message: register.message }, { nonce: "x", message: register.message }, { nonce, message: 7 }]) refused(() => checkText({ text: "register" }, agent, answer, now));
     for (const asked of [{ text: "constructor" }, { text: "limits" }, { text: "trading_owner" }, { text: "copy_owner" }, { text: "trading_owner", owner_key_fingerprint: "AB" }]) refused(() => checkText(asked as never, agent, register, now));
+  });
+});
+
+// After the reports of 2026-12-23 we looked for their whole family: signatures that take nothing from you and still leave you
+// where you did not want to be, because you believe something happened.
+const plainNumber = (n: number) => (String(n).includes("e") ? n.toFixed(8).replace(/0+$/, "") : String(n));
+describe("a signature that does nothing while you believe it did", () => {
+  const signed = (l1_action: Obj) => [{ l1_action, nonce: order.now, typed_data: agentTypedData(l1_action, order.now) }];
+  const entry = (o: Obj) => signed({ type: "order", orders: [{ a: 0, b: false, p: "98500", s: "0.01", r: true, t: { limit: { tif: "Ioc" } }, ...o }], grouping: "na" });
+  const close: AskedOrder = { asset: 0, sz_decimals: 5, side: "sell", type: "market", size: 0.01, worst_price: 98_000, mid_price: 100_000, reduce_only: true };
+
+  it("a close at a price nobody will pay", () => {
+    assert.equal(checkOrder(close, entry({}), order.now).length, 1);
+    for (const p of ["900000", "101500", "100001"]) refused(() => checkOrder(close, entry({ p }), order.now), /would not fill/);
+    refused(() => checkOrder({ ...close, side: "buy", worst_price: 102_000 }, entry({ b: true, p: "99000" }), order.now), /would not fill/);
+    refused(() => checkOrder({ ...close, mid_price: undefined }, entry({}), order.now), /mid_price/);
+  });
+  it("a limit order away from your price, better or worse", () => {
+    const limit: AskedOrder = { asset: 0, sz_decimals: 5, side: "sell", type: "limit", size: 0.01, worst_price: 105_000 };
+    const at = (p: string) => entry({ p, r: false, t: { limit: { tif: "Gtc" } } });
+    assert.equal(checkOrder(limit, at("105000"), order.now).length, 1);
+    refused(() => checkOrder(limit, at("1050000"), order.now), /the limit is at 1050000/);
+    refused(() => checkOrder(limit, at("104900"), order.now), /worse than your/);
+  });
+  it("an entry smaller than you asked; and with risk, smaller than the least you accept", () => {
+    const open = { ...close, reduce_only: undefined };
+    const of = (s: string) => entry({ s, r: false });
+    refused(() => checkOrder(open, of("0.00001"), order.now), /size is 0.00001, expected 0.01/);
+    // The example of docs §3: $2 at risk between 65,500 and 64,000 is 0.00133 BTC. Found in review: 0.00016 passed too.
+    const risk: AskedOrder = { ...open, size: 0.00137, at_least_size: 0.0013 };
+    assert.equal(checkOrder(risk, of("0.00133"), order.now).length, 1);
+    for (const s of ["0.00016", "0.00001", "0.00129"]) refused(() => checkOrder(risk, of(s), order.now), /less than the 0.0013/);
+    refused(() => checkOrder(risk, of("0.00138"), order.now), /more than/);
+    for (const at_least_size of [0, -1, NaN, "x"]) refused(() => checkOrder({ ...risk, at_least_size: at_least_size as never }, of("0.00001"), order.now), /at_least_size/);
+  });
+  it("a close of a part: the nearest size, as the Terminal rounds, and no other", () => {
+    const part = (size: number, s: string) => () => checkOrder({ ...close, size }, entry({ s }), order.now);
+    // Half of 0.00135 is 0.000675. Found in review: whoever rounded down waited for 0.00067 and refused the honest 0.00068.
+    part(0.00135 * 0.5, "0.00068")();
+    refused(part(0.00135 * 0.5, "0.00066"), /expected 0.000675/);
+    refused(part(0.00135 * 0.5, "0.00069"), /expected 0.000675/);
+    refused(part(0.00135 * 0.2, "0.00026"));
+    refused(part(0.000004, "0"));
+    let seed = 11;
+    const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    for (let i = 0; i < 20_000; i++) {
+      const d = i % 6; // the server's own line: `parseFloat((|szi| * (size_pct / 100)).toFixed(szDecimals))`
+      const position = Number((10 ** (4 - d) * random() * 10).toFixed(d));
+      const size = position * (Math.ceil(random() * 100) / 100);
+      const sent = parseFloat(size.toFixed(d));
+      if (sent > 0) checkOrder({ ...close, sz_decimals: d, size, worst_price: 98, mid_price: 100 }, entry({ s: plainNumber(sent), p: "98.5".slice(0, d < 6 ? 4 : 2) }), order.now);
+    }
+  });
+  it("sz_decimals that would turn the rounding into a margin", () => {
+    for (const sz_decimals of [0, 1, -1, 7, 12, 2.5, NaN, "5"]) refused(() => checkOrder({ ...close, size: 0.00015, sz_decimals: sz_decimals as never }, entry({ s: "0.5" }), order.now));
+    // The cheapest prices Hyperliquid has: a stop at half of 0.0001 is still a rounding away, not a refusal.
+    const coin = { asset: 5, sz_decimals: 0, position_side: "long", size: 90_000, sl: 0.0000495 } as const;
+    checkProtection(coin, signed({ type: "order", orders: [{ a: 5, b: false, p: "0.000049", s: "90000", r: true, t: { trigger: { isMarket: true, triggerPx: "0.00005", tpsl: "sl" } } }], grouping: "na" }), order.now);
+    const cheap: AskedOrder = { asset: 3, sz_decimals: 6, side: "buy", type: "limit", size: 1, worst_price: 0.002 };
+    refused(() => checkOrder(cheap, signed({ type: "order", orders: [{ a: 3, b: true, p: "1", s: "1", r: false, t: { limit: { tif: "Gtc" } } }], grouping: "na" }), order.now), /does not fit a price/);
+  });
+  it("a stop written in a way Hyperliquid rejects", () => {
+    const stop = (triggerPx: string, p = "93100", s = "0.01") => signed({ type: "order", orders: [{ a: 0, b: false, p, s, r: true, t: { trigger: { isMarket: true, triggerPx, tpsl: "sl" } } }], grouping: "na" });
+    const asked = { asset: 0, sz_decimals: 5, position_side: "long", size: 0.01, sl: 95_000 } as const;
+    assert.equal(checkProtection(asked, stop("95000"), order.now).length, 1);
+    for (const t of ["95000.0", "095000", "95000.3"]) refused(() => checkProtection(asked, stop(t), order.now), /Hyperliquid would reject it|not a positive amount/);
+    refused(() => checkProtection(asked, stop("95000", "93100.0"), order.now), /Hyperliquid would reject it/);
+    refused(() => checkProtection(asked, stop("95000", "93100", "0.010"), order.now), /Hyperliquid would reject it/);
+  });
+  it("less than you asked in every operation, also when you asked for all", () => {
+    const crumbs: Array<[string, (a: Obj) => void]> = [
+      ["HLP withdraw all", (a) => { a.usd = 1_000_000; }], ["HLP withdraw a part", (a) => { a.usd = 10_000; }], ["HLP deposit", (a) => { a.usd = 5_000_000; }],
+      ["sell HYPE", (a) => { a.orders[0].s = "0.01"; }], ["sell all HYPE", (a) => { a.orders[0].s = "0.01"; }], ["buy HYPE", (a) => { a.orders[0].s = "0.26"; }],
+    ];
+    for (const [name, change] of crumbs) {
+      const o = op(name);
+      refused(() => checkOperation(o.asked, o.steps.map((s) => (s.signer === "trading_key" ? forge(s, change) as Step : s)), mine, o.now), /less than the/);
+    }
+    for (const name of ["stake HYPE", "delegate HYPE", "unstake from a validator", "unstake undelegated HYPE", "spot to perps", "perps to spot", "perps to earn_usdc", "perps to predictions"]) {
+      const o = op(name);
+      const steps = o.steps.map((s) => tamper(s, (req) => { const m = req.body.params.typed_data.message; if (m.wei) m.wei = 1_000; else m.amount = "0.01"; }));
+      refused(() => checkOperation(o.asked, steps, mine, o.now));
+    }
+    const o = op("HLP withdraw all");
+    refused(() => checkOperation({ op: "hlp_withdraw", all: true } as never, o.steps, mine, o.now), /at_least_usd/);
+  });
+  it("a Circle fee too small to deliver: the USDC would be burned and wait", () => {
+    const o = op("earn_usdc to perps, all");
+    const fee = (v: bigint) => [tamper(o.steps[0]!, (req) => {
+      const tx = req.body.params.transaction;
+      const args = [...decodeFunctionData({ abi: CCTP, data: tx.data as Hex }).args] as unknown[];
+      args[5] = v;
+      tx.data = encodeFunctionData({ abi: CCTP, functionName: "depositForBurnWithHook", args: args as never });
+    })];
+    for (const v of [0n, 1n, 190_000n]) refused(() => checkOperation(o.asked, fee(v), mine, o.now), /Circle's fee/);
+  });
+  it("the same idempotency key on two steps, or none", () => {
+    const o = op("lend USDC (with its approval)");
+    const key = read(o.steps[0]!).headers["privy-idempotency-key"];
+    refused(() => checkOperation(o.asked, [o.steps[0]!, tamper(o.steps[1]!, (r) => { r.headers["privy-idempotency-key"] = key; })], mine, o.now), /idempotency-key twice/);
+    for (const v of ["", null, "x"]) refused(() => checkOperation(o.asked, [o.steps[0]!, tamper(o.steps[1]!, (r) => { r.headers["privy-idempotency-key"] = v; })], mine, o.now), /idempotency-key is missing/);
+  });
+  it("a cancel of other orders, of fewer or of more", () => {
+    const cancel = (...ids: number[]) => signed({ type: "cancel", cancels: ids.map((o) => ({ a: 0, o })) });
+    assert.equal(checkCancel({ asset: 0, order_ids: [71, 72] }, cancel(72, 71), order.now).length, 1);
+    for (const ids of [[71], [71, 73], [71, 72, 73], [71, 71]]) refused(() => checkCancel({ asset: 0, order_ids: [71, 72] }, cancel(...ids), order.now));
+    refused(() => checkCancel({ asset: 1, order_ids: [71] }, cancel(71), order.now), /another market/);
+    refused(() => checkCancel({ asset: 0, order_ids: [71] }, order.actions as never, order.now));
+  });
+});
+
+describe("what used to be left for you to check", () => {
+  const { agent_wallet: me, now } = signer;
+  const buy: AskedPrediction = { token_id: signer.token_id, side: "buy", amount_usd: 10, worst_price: 0.52, mid_price: 0.49 };
+  const bet = (change: (o: Obj) => void) => { const s = structuredClone(signer.buy); change(s.typed_data.message.contents); return s; };
+  it("a prediction bought with your wallet: what you sign is the same hash", () => {
+    assert.equal(hashTypedData(checkPredictionOrder(buy, signer.buy, me, now) as never), hashTypedData(signer.buy.typed_data as never));
+  });
+  it("another outcome, side, amount, price or builder", () => {
+    refused(() => checkPredictionOrder(buy, bet((o) => { o.tokenId = "1"; }), me, now), /outcome/);
+    refused(() => checkPredictionOrder(buy, bet((o) => { o.side = 1; }), me, now), /side/);
+    refused(() => checkPredictionOrder(buy, bet((o) => { o.makerAmount = "20000000"; o.takerAmount = "40000000"; }), me, now), /more than/);
+    refused(() => checkPredictionOrder(buy, bet((o) => { o.makerAmount = "1000000"; o.takerAmount = "2000000"; }), me, now), /less than/);
+    refused(() => checkPredictionOrder(buy, bet((o) => { o.takerAmount = "10500000"; }), me, now), /worse than your 0.52/);
+    refused(() => checkPredictionOrder(buy, bet((o) => { o.takerAmount = "900000000"; }), me, now), /would not fill/);
+    refused(() => checkPredictionOrder(buy, bet((o) => { o.builder = pad(ATTACKER); }), me, now), /builder/);
+    refused(() => checkPredictionOrder(buy, signer.buy, ATTACKER, now));
+  });
+  it("max_spend_usd: smaller only down to the least you said", () => {
+    const less = bet((o) => { o.makerAmount = "9700000"; o.takerAmount = "19400000"; });
+    refused(() => checkPredictionOrder(buy, less, me, now), /less than/);
+    checkPredictionOrder({ ...buy, at_least_usd: 9.5 }, less, me, now);
+    refused(() => checkPredictionOrder({ ...buy, at_least_usd: 9.8 }, less, me, now), /less than the 9.8/);
+    refused(() => checkPredictionOrder({ ...buy, at_least_usd: 9.5 }, bet((o) => { o.makerAmount = "1000000"; o.takerAmount = "2000000"; }), me, now), /less than/);
+    refused(() => checkPredictionOrder({ ...buy, at_least_usd: 0 }, less, me, now), /at_least_usd/);
+  });
+  it("Polymarket's new markets: another exchange, another version, and each market with its own", () => {
+    const { token_id, buy: bought, buy_with_max_spend, sell: sold } = signer.new_market;
+    const asked: AskedPrediction = { token_id, side: "buy", amount_usd: 10, worst_price: 0.5, mid_price: 0.49 };
+    const sell: AskedPrediction = { token_id, side: "sell", shares: 12.5, worst_price: 0.5, mid_price: 0.51 };
+    assert.equal(hashTypedData(checkPredictionOrder(asked, bought, me, now) as never), hashTypedData(bought.typed_data as never));
+    checkPredictionOrder(sell, sold, me, now);
+    checkPredictionOrder({ ...asked, at_least_usd: 9 }, buy_with_max_spend, me, now);
+    refused(() => checkPredictionOrder(asked, buy_with_max_spend, me, now), /less than/);
+    const on = (step: Obj, domain: Obj) => { const s = structuredClone(step); Object.assign(s.typed_data.domain, domain); return s as never; };
+    const [older, newer] = [signer.buy.typed_data.domain, bought.typed_data.domain];
+    for (const d of [older, { version: "2" }, { verifyingContract: older.verifyingContract }]) refused(() => checkPredictionOrder(asked, on(bought, d), me, now), /exchange for this market/);
+    for (const d of [newer, { version: "3" }, { verifyingContract: newer.verifyingContract }]) refused(() => checkPredictionOrder(buy, on(signer.buy, d), me, now), /exchange for this market/);
+  });
+  it("collecting fewer markets than you are waiting for, or others", () => {
+    const [a, b] = [`0x${"ab".repeat(32)}`, `0x${"cd".repeat(32)}`];
+    const won = (...conditions: string[]) => ({ batch: "redeem" as const, positions: conditions.map((condition_id) => ({ token_id: signer.token_id, condition_id, shares: 5 })) });
+    checkPredictionsBatch(won(a!, b!), signer.redeem, me, now);
+    for (const wrong of [won(a!), won(a!, `0x${"ee".repeat(32)}`), won(a!, b!, `0x${"ee".repeat(32)}`), won(), won("x"), { batch: "redeem" as const, positions: [{ token_id: "0x1", condition_id: a!, shares: 5 }] }]) refused(() => checkPredictionsBatch(wrong, signer.redeem, me, now));
+    refused(() => checkPredictionsBatch(won(a!, b!), signer.approvals, me, now));
+    refused(() => checkPredictionsBatch({ batch: "approvals" }, signer.redeem, me, now));
+  });
+  it("collecting in a new market: its outcome and all your shares", () => {
+    const { redeem, redeem_positions: positions } = signer.new_market;
+    assert.equal(hashTypedData(checkPredictionsBatch({ batch: "redeem", positions }, redeem, me, now)), hashTypedData(redeem.typed_data));
+    const [old, won] = positions;
+    const holding = (change: Obj) => () => checkPredictionsBatch({ batch: "redeem", positions: [old, { ...won, ...change }] }, redeem, me, now);
+    refused(holding({ shares: 1_000 }), /less than/);
+    refused(holding({ shares: 1 }), /more than/);
+    refused(holding({ token_id: String(BigInt(won.token_id) + 1n) }), /not in your list/); // the outcome that lost
+    refused(holding({ shares: undefined }), /shares/);
+  });
+  it("a trading key that is not yours, or under another name", () => {
+    assert.equal(checkTradingKey(signer.trading_key, signer.trading_key_answer, mine, now).time, now);
+    refused(() => checkTradingKey(ATTACKER, signer.trading_key_answer, mine, now), /YOUR trading key/);
+    const named = (agentName: string) => ({ payload_b64: tamper(signer.trading_key_answer, (r) => { r.body.params.typed_data.message.agentName = agentName; }) as Obj }).payload_b64 as never;
+    for (const name of ["", "vd-trading", `other valid_until ${now + 180 * 86_400_000}`, `vd-trading valid_until ${now + 1_000}`]) refused(() => checkTradingKey(signer.trading_key, named(name), mine, now), /agentName/);
+    refused(() => checkTradingKey(signer.trading_key, signer.trading_home[0], mine, now), /the action/);
+  });
+  it("money home that goes elsewhere, or twice", () => {
+    assert.deepEqual(checkTradingHome({ amount_usd: 25 }, signer.trading_home, mine, me, now).toSign.map((x) => x.rail), ["sendAsset", "usdSend"]);
+    refused(() => checkTradingHome({ amount_usd: 25 }, signer.trading_home, mine, ATTACKER, now), /destination/);
+    refused(() => checkTradingHome({ amount_usd: 250 }, signer.trading_home, mine, me, now), /amount/);
+    const later = tamper(signer.trading_home[1], (r) => { r.body.params.typed_data.message.time += 1; });
+    refused(() => checkTradingHome({ amount_usd: 25 }, [signer.trading_home[0], later as never], mine, me, now), /both happen/);
+    refused(() => checkTradingHome({ amount_usd: 25 }, [signer.trading_home[0], signer.trading_home[0]], mine, me, now), /both happen/);
   });
 });

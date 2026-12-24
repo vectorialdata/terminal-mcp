@@ -5,7 +5,7 @@
   "description": "Examples for the Vectorial Data Terminal Agent API and MCP server",
   "license": "MIT",
   "scripts": {
-    "test": "tsx --test verify.test.ts",
+    "test": "tsx --test verify.test.ts lies.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

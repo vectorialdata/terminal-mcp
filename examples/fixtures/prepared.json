@@ -108,7 +108,8 @@
    "now": 1798007394712,
    "asked": {
     "op": "hlp_withdraw",
-    "all": true
+    "all": true,
+    "at_least_usd": 49
    },
    "steps": [
     {
@@ -201,7 +202,8 @@
    "asked": {
     "op": "buy_hype",
     "amount_usd": 20,
-    "max_price": 40.6
+    "max_price": 40.6,
+    "mid_price": 40
    },
    "steps": [
     {
@@ -266,7 +268,8 @@
    "asked": {
     "op": "sell_hype",
     "amount_hype": 1.5,
-    "min_price": 39.4
+    "min_price": 39.4,
+    "mid_price": 40
    },
    "steps": [
     {
@@ -330,7 +333,9 @@
    "asked": {
     "op": "sell_hype",
     "all": true,
-    "min_price": 39.4
+    "min_price": 39.4,
+    "at_least_hype": 9.9,
+    "mid_price": 40
    },
    "steps": [
     {
@@ -486,7 +491,8 @@
    "now": 1798007394723,
    "asked": {
     "op": "usdc_deposit",
-    "all": true
+    "all": true,
+    "at_least_usd": 49
    },
    "steps": [
     {
@@ -516,7 +522,8 @@
    "now": 1798007394724,
    "asked": {
     "op": "usdc_withdraw",
-    "all": true
+    "all": true,
+    "at_least_usd": 29
    },
    "steps": [
     {
@@ -582,7 +589,8 @@
     "op": "move",
     "from": "perps",
     "to": "earn_usdc",
-    "all": true
+    "all": true,
+    "at_least_usd": 99
    },
    "steps": [
     {
@@ -643,7 +651,8 @@
     "op": "move",
     "from": "earn_usdc",
     "to": "perps",
-    "all": true
+    "all": true,
+    "at_least_usd": 49
    },
    "steps": [
     {
@@ -682,7 +691,8 @@
    "worst_price": 101500,
    "leverage": 5,
    "sl": 95000,
-   "tp": 120000
+   "tp": 120000,
+   "mid_price": 100000
   },
   "actions": [
    {
@@ -798,5 +808,981 @@
     "nonce": 1798007393247
    }
   ]
+ },
+ "agent": {
+  "now": 1798068837302,
+  "agent_wallet": "0xba32858ea15ad4a729d3aca3c2ed5e3363bc16f6",
+  "token_id": "71321045679252212594626385532706912750332728571942532289631379312455583992563",
+  "buy": {
+   "typed_data": {
+    "domain": {
+     "name": "Polymarket CTF Exchange",
+     "version": "2",
+     "chainId": 137,
+     "verifyingContract": "0xE111180000d2663C0091e4f400237545B87B996B"
+    },
+    "types": {
+     "EIP712Domain": [
+      {
+       "name": "name",
+       "type": "string"
+      },
+      {
+       "name": "version",
+       "type": "string"
+      },
+      {
+       "name": "chainId",
+       "type": "uint256"
+      },
+      {
+       "name": "verifyingContract",
+       "type": "address"
+      }
+     ],
+     "Order": [
+      {
+       "name": "salt",
+       "type": "uint256"
+      },
+      {
+       "name": "maker",
+       "type": "address"
+      },
+      {
+       "name": "signer",
+       "type": "address"
+      },
+      {
+       "name": "tokenId",
+       "type": "uint256"
+      },
+      {
+       "name": "makerAmount",
+       "type": "uint256"
+      },
+      {
+       "name": "takerAmount",
+       "type": "uint256"
+      },
+      {
+       "name": "side",
+       "type": "uint8"
+      },
+      {
+       "name": "signatureType",
+       "type": "uint8"
+      },
+      {
+       "name": "timestamp",
+       "type": "uint256"
+      },
+      {
+       "name": "metadata",
+       "type": "bytes32"
+      },
+      {
+       "name": "builder",
+       "type": "bytes32"
+      }
+     ],
+     "TypedDataSign": [
+      {
+       "name": "contents",
+       "type": "Order"
+      },
+      {
+       "name": "name",
+       "type": "string"
+      },
+      {
+       "name": "version",
+       "type": "string"
+      },
+      {
+       "name": "chainId",
+       "type": "uint256"
+      },
+      {
+       "name": "verifyingContract",
+       "type": "address"
+      },
+      {
+       "name": "salt",
+       "type": "bytes32"
+      }
+     ]
+    },
+    "primaryType": "TypedDataSign",
+    "message": {
+     "contents": {
+      "salt": "6322285012906306",
+      "maker": "0x26aA220e32c2051DD61821Bcd99388cb2E5b358B",
+      "signer": "0x26aA220e32c2051DD61821Bcd99388cb2E5b358B",
+      "tokenId": "71321045679252212594626385532706912750332728571942532289631379312455583992563",
+      "makerAmount": "10000000",
+      "takerAmount": "20000000",
+      "side": 0,
+      "signatureType": 3,
+      "timestamp": "1798068837302",
+      "metadata": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "builder": "0x98dd9cb03ac46854c3b36e3c005cf68d2323780591dc1806962c509df23e4e90"
+     },
+     "name": "DepositWallet",
+     "version": "1",
+     "chainId": 137,
+     "verifyingContract": "0x26aA220e32c2051DD61821Bcd99388cb2E5b358B",
+     "salt": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    }
+   }
+  },
+  "sell": {
+   "typed_data": {
+    "domain": {
+     "name": "Polymarket CTF Exchange",
+     "version": "2",
+     "chainId": 137,
+     "verifyingContract": "0xE111180000d2663C0091e4f400237545B87B996B"
+    },
+    "types": {
+     "EIP712Domain": [
+      {
+       "name": "name",
+       "type": "string"
+      },
+      {
+       "name": "version",
+       "type": "string"
+      },
+      {
+       "name": "chainId",
+       "type": "uint256"
+      },
+      {
+       "name": "verifyingContract",
+       "type": "address"
+      }
+     ],
+     "Order": [
+      {
+       "name": "salt",
+       "type": "uint256"
+      },
+      {
+       "name": "maker",
+       "type": "address"
+      },
+      {
+       "name": "signer",
+       "type": "address"
+      },
+      {
+       "name": "tokenId",
+       "type": "uint256"
+      },
+      {
+       "name": "makerAmount",
+       "type": "uint256"
+      },
+      {
+       "name": "takerAmount",
+       "type": "uint256"
+      },
+      {
+       "name": "side",
+       "type": "uint8"
+      },
+      {
+       "name": "signatureType",
+       "type": "uint8"
+      },
+      {
+       "name": "timestamp",
+       "type": "uint256"
+      },
+      {
+       "name": "metadata",
+       "type": "bytes32"
+      },
+      {
+       "name": "builder",
+       "type": "bytes32"
+      }
+     ],
+     "TypedDataSign": [
+      {
+       "name": "contents",
+       "type": "Order"
+      },
+      {
+       "name": "name",
+       "type": "string"
+      },
+      {
+       "name": "version",
+       "type": "string"
+      },
+      {
+       "name": "chainId",
+       "type": "uint256"
+      },
+      {
+       "name": "verifyingContract",
+       "type": "address"
+      },
+      {
+       "name": "salt",
+       "type": "bytes32"
+      }
+     ]
+    },
+    "primaryType": "TypedDataSign",
+    "message": {
+     "contents": {
+      "salt": "6322285012906306",
+      "maker": "0x26aA220e32c2051DD61821Bcd99388cb2E5b358B",
+      "signer": "0x26aA220e32c2051DD61821Bcd99388cb2E5b358B",
+      "tokenId": "71321045679252212594626385532706912750332728571942532289631379312455583992563",
+      "makerAmount": "12500000",
+      "takerAmount": "6250000",
+      "side": 1,
+      "signatureType": 3,
+      "timestamp": "1798068837302",
+      "metadata": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "builder": "0x98dd9cb03ac46854c3b36e3c005cf68d2323780591dc1806962c509df23e4e90"
+     },
+     "name": "DepositWallet",
+     "version": "1",
+     "chainId": 137,
+     "verifyingContract": "0x26aA220e32c2051DD61821Bcd99388cb2E5b358B",
+     "salt": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    }
+   }
+  },
+  "clob_auth": {
+   "typed_data": {
+    "domain": {
+     "chainId": 137,
+     "name": "ClobAuthDomain",
+     "version": "1"
+    },
+    "message": {
+     "address": "0xba32858eA15Ad4A729d3aCA3c2ed5E3363Bc16f6",
+     "message": "This message attests that I control the given wallet",
+     "nonce": 0,
+     "timestamp": "1798068837"
+    },
+    "primaryType": "ClobAuth",
+    "types": {
+     "EIP712Domain": [
+      {
+       "name": "name",
+       "type": "string"
+      },
+      {
+       "name": "version",
+       "type": "string"
+      },
+      {
+       "name": "chainId",
+       "type": "uint256"
+      }
+     ],
+     "ClobAuth": [
+      {
+       "name": "address",
+       "type": "address"
+      },
+      {
+       "name": "timestamp",
+       "type": "string"
+      },
+      {
+       "name": "nonce",
+       "type": "uint256"
+      },
+      {
+       "name": "message",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  "approvals": {
+   "typed_data": {
+    "domain": {
+     "name": "DepositWallet",
+     "version": "1",
+     "chainId": 137,
+     "verifyingContract": "0x26aA220e32c2051DD61821Bcd99388cb2E5b358B"
+    },
+    "types": {
+     "Call": [
+      {
+       "name": "target",
+       "type": "address"
+      },
+      {
+       "name": "value",
+       "type": "uint256"
+      },
+      {
+       "name": "data",
+       "type": "bytes"
+      }
+     ],
+     "Batch": [
+      {
+       "name": "wallet",
+       "type": "address"
+      },
+      {
+       "name": "nonce",
+       "type": "uint256"
+      },
+      {
+       "name": "deadline",
+       "type": "uint256"
+      },
+      {
+       "name": "calls",
+       "type": "Call[]"
+      }
+     ]
+    },
+    "primaryType": "Batch",
+    "message": {
+     "wallet": "0x26aA220e32c2051DD61821Bcd99388cb2E5b358B",
+     "nonce": "0",
+     "deadline": "1798070637",
+     "calls": [
+      {
+       "target": "0xC011a7E12a19f7B1f670d46F03B03f3342E82DFB",
+       "value": "0",
+       "data": "0x095ea7b3000000000000000000000000e111180000d2663c0091e4f400237545b87b996bffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      {
+       "target": "0xC011a7E12a19f7B1f670d46F03B03f3342E82DFB",
+       "value": "0",
+       "data": "0x095ea7b3000000000000000000000000e2222d279d744050d28e00520010520000310f59ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      {
+       "target": "0xC011a7E12a19f7B1f670d46F03B03f3342E82DFB",
+       "value": "0",
+       "data": "0x095ea7b3000000000000000000000000e3333700ca9d93003f00f0f71f8515005f6c00aaffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      {
+       "target": "0xC011a7E12a19f7B1f670d46F03B03f3342E82DFB",
+       "value": "0",
+       "data": "0x095ea7b3000000000000000000000000d91e80cf2e7be2e162c6513ced06f1dd0da35296ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      {
+       "target": "0xC011a7E12a19f7B1f670d46F03B03f3342E82DFB",
+       "value": "0",
+       "data": "0x095ea7b3000000000000000000000000ada100db00ca00073811820692005400218fce1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      {
+       "target": "0xC011a7E12a19f7B1f670d46F03B03f3342E82DFB",
+       "value": "0",
+       "data": "0x095ea7b3000000000000000000000000ada2005600dec949baf300f4c6120000bdb6eaabffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      {
+       "target": "0xC011a7E12a19f7B1f670d46F03B03f3342E82DFB",
+       "value": "0",
+       "data": "0x095ea7b300000000000000000000000012121212006e4cd160d18e3f00711da5c3372600ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      {
+       "target": "0x4D97DCd97eC945f40cF65F87097ACe5EA0476045",
+       "value": "0",
+       "data": "0xa22cb465000000000000000000000000e111180000d2663c0091e4f400237545b87b996b0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      {
+       "target": "0x4D97DCd97eC945f40cF65F87097ACe5EA0476045",
+       "value": "0",
+       "data": "0xa22cb465000000000000000000000000e2222d279d744050d28e00520010520000310f590000000000000000000000000000000000000000000000000000000000000001"
+      },
+      {
+       "target": "0x4D97DCd97eC945f40cF65F87097ACe5EA0476045",
+       "value": "0",
+       "data": "0xa22cb465000000000000000000000000d91e80cf2e7be2e162c6513ced06f1dd0da352960000000000000000000000000000000000000000000000000000000000000001"
+      },
+      {
+       "target": "0x4D97DCd97eC945f40cF65F87097ACe5EA0476045",
+       "value": "0",
+       "data": "0xa22cb465000000000000000000000000ada100db00ca00073811820692005400218fce1f0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      {
+       "target": "0x4D97DCd97eC945f40cF65F87097ACe5EA0476045",
+       "value": "0",
+       "data": "0xa22cb465000000000000000000000000ada2005600dec949baf300f4c6120000bdb6eaab0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      {
+       "target": "0x4D97DCd97eC945f40cF65F87097ACe5EA0476045",
+       "value": "0",
+       "data": "0xa22cb465000000000000000000000000a1200000d0002264c9a1698e001292d00e1b00af0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      {
+       "target": "0x006F54F7f9A22e0000CC2AB60031000000ae9fEF",
+       "value": "0",
+       "data": "0xa22cb46500000000000000000000000012121212006e4cd160d18e3f00711da5c33726000000000000000000000000000000000000000000000000000000000000000001"
+      },
+      {
+       "target": "0x006F54F7f9A22e0000CC2AB60031000000ae9fEF",
+       "value": "0",
+       "data": "0xa22cb465000000000000000000000000e3333700ca9d93003f00f0f71f8515005f6c00aa0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      {
+       "target": "0x006F54F7f9A22e0000CC2AB60031000000ae9fEF",
+       "value": "0",
+       "data": "0xa22cb465000000000000000000000000a1200000d0002264c9a1698e001292d00e1b00af0000000000000000000000000000000000000000000000000000000000000001"
+      }
+     ]
+    }
+   }
+  },
+  "redeem": {
+   "typed_data": {
+    "domain": {
+     "name": "DepositWallet",
+     "version": "1",
+     "chainId": 137,
+     "verifyingContract": "0x26aA220e32c2051DD61821Bcd99388cb2E5b358B"
+    },
+    "types": {
+     "Call": [
+      {
+       "name": "target",
+       "type": "address"
+      },
+      {
+       "name": "value",
+       "type": "uint256"
+      },
+      {
+       "name": "data",
+       "type": "bytes"
+      }
+     ],
+     "Batch": [
+      {
+       "name": "wallet",
+       "type": "address"
+      },
+      {
+       "name": "nonce",
+       "type": "uint256"
+      },
+      {
+       "name": "deadline",
+       "type": "uint256"
+      },
+      {
+       "name": "calls",
+       "type": "Call[]"
+      }
+     ]
+    },
+    "primaryType": "Batch",
+    "message": {
+     "wallet": "0x26aA220e32c2051DD61821Bcd99388cb2E5b358B",
+     "nonce": "0",
+     "deadline": "1798070637",
+     "calls": [
+      {
+       "target": "0x4D97DCd97eC945f40cF65F87097ACe5EA0476045",
+       "value": "0",
+       "data": "0xa22cb465000000000000000000000000ada100db00ca00073811820692005400218fce1f0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      {
+       "target": "0xAdA100Db00Ca00073811820692005400218FcE1f",
+       "value": "0",
+       "data": "0x01b7037c000000000000000000000000c011a7e12a19f7b1f670d46f03b03f3342e82dfb0000000000000000000000000000000000000000000000000000000000000000abababababababababababababababababababababababababababababababab0000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+      },
+      {
+       "target": "0x4D97DCd97eC945f40cF65F87097ACe5EA0476045",
+       "value": "0",
+       "data": "0xa22cb465000000000000000000000000ada2005600dec949baf300f4c6120000bdb6eaab0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      {
+       "target": "0xadA2005600Dec949baf300f4C6120000bDB6eAab",
+       "value": "0",
+       "data": "0x01b7037c000000000000000000000000c011a7e12a19f7b1f670d46f03b03f3342e82dfb0000000000000000000000000000000000000000000000000000000000000000cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd0000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+      }
+     ]
+    }
+   }
+  },
+  "trading_key": "0xe5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+  "trading_key_answer": {
+   "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiYWdlbnRBZGRyZXNzIjoiMHhlNWU1ZTVlNWU1ZTVlNWU1ZTVlNWU1ZTVlNWU1ZTVlNWU1ZTVlNWU1IiwiYWdlbnROYW1lIjoidmQtdHJhZGluZyB2YWxpZF91bnRpbCAxODEzNjIwODM3MzAyIiwiaHlwZXJsaXF1aWRDaGFpbiI6Ik1haW5uZXQiLCJub25jZSI6MTc5ODA2ODgzNzMwMn0sInByaW1hcnlfdHlwZSI6Ikh5cGVybGlxdWlkVHJhbnNhY3Rpb246QXBwcm92ZUFnZW50IiwidHlwZXMiOnsiRUlQNzEyRG9tYWluIjpbeyJuYW1lIjoibmFtZSIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJ2ZXJzaW9uIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImNoYWluSWQiLCJ0eXBlIjoidWludDI1NiJ9LHsibmFtZSI6InZlcmlmeWluZ0NvbnRyYWN0IiwidHlwZSI6ImFkZHJlc3MifV0sIkh5cGVybGlxdWlkVHJhbnNhY3Rpb246QXBwcm92ZUFnZW50IjpbeyJuYW1lIjoiaHlwZXJsaXF1aWRDaGFpbiIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJhZ2VudEFkZHJlc3MiLCJ0eXBlIjoiYWRkcmVzcyJ9LHsibmFtZSI6ImFnZW50TmFtZSIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJub25jZSIsInR5cGUiOiJ1aW50NjQifV19fX19LCJoZWFkZXJzIjp7InByaXZ5LWFwcC1pZCI6ImFwcC1kZS1wcnVlYmEifSwibWV0aG9kIjoiUE9TVCIsInVybCI6Imh0dHBzOi8vYXBpLnByaXZ5LmlvL3YxL3dhbGxldHMvcHcxYWJjZGVmZ2hpamtsbW5vcC9ycGMiLCJ2ZXJzaW9uIjoxfQ=="
+  },
+  "trading_home": [
+   {
+    "rail": "sendAsset",
+    "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiYW1vdW50IjoiMjUuMDAiLCJkZXN0aW5hdGlvbiI6IjB4YmEzMjg1OGVhMTVhZDRhNzI5ZDNhY2EzYzJlZDVlMzM2M2JjMTZmNiIsImRlc3RpbmF0aW9uRGV4Ijoic3BvdCIsImZyb21TdWJBY2NvdW50IjoiIiwiaHlwZXJsaXF1aWRDaGFpbiI6Ik1haW5uZXQiLCJub25jZSI6MTc5ODA2ODgzNzMwMiwic291cmNlRGV4Ijoic3BvdCIsInRva2VuIjoiVVNEQzoweDZkMWU3Y2RlNTNiYTk0NjdiNzgzY2I3YzUzMGNlMDU0In0sInByaW1hcnlfdHlwZSI6Ikh5cGVybGlxdWlkVHJhbnNhY3Rpb246U2VuZEFzc2V0IiwidHlwZXMiOnsiRUlQNzEyRG9tYWluIjpbeyJuYW1lIjoibmFtZSIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJ2ZXJzaW9uIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImNoYWluSWQiLCJ0eXBlIjoidWludDI1NiJ9LHsibmFtZSI6InZlcmlmeWluZ0NvbnRyYWN0IiwidHlwZSI6ImFkZHJlc3MifV0sIkh5cGVybGlxdWlkVHJhbnNhY3Rpb246U2VuZEFzc2V0IjpbeyJuYW1lIjoiaHlwZXJsaXF1aWRDaGFpbiIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJkZXN0aW5hdGlvbiIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJzb3VyY2VEZXgiLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoiZGVzdGluYXRpb25EZXgiLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoidG9rZW4iLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoiYW1vdW50IiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImZyb21TdWJBY2NvdW50IiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6Im5vbmNlIiwidHlwZSI6InVpbnQ2NCJ9XX19fX0sImhlYWRlcnMiOnsicHJpdnktYXBwLWlkIjoiYXBwLWRlLXBydWViYSJ9LCJtZXRob2QiOiJQT1NUIiwidXJsIjoiaHR0cHM6Ly9hcGkucHJpdnkuaW8vdjEvd2FsbGV0cy9wdzFhYmNkZWZnaGlqa2xtbm9wL3JwYyIsInZlcnNpb24iOjF9"
+   },
+   {
+    "rail": "usdSend",
+    "payload_b64": "eyJib2R5Ijp7Im1ldGhvZCI6ImV0aF9zaWduVHlwZWREYXRhX3Y0IiwicGFyYW1zIjp7InR5cGVkX2RhdGEiOnsiZG9tYWluIjp7ImNoYWluSWQiOjQyMTYxLCJuYW1lIjoiSHlwZXJsaXF1aWRTaWduVHJhbnNhY3Rpb24iLCJ2ZXJpZnlpbmdDb250cmFjdCI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInZlcnNpb24iOiIxIn0sIm1lc3NhZ2UiOnsiYW1vdW50IjoiMjUuMDAiLCJkZXN0aW5hdGlvbiI6IjB4YmEzMjg1OGVhMTVhZDRhNzI5ZDNhY2EzYzJlZDVlMzM2M2JjMTZmNiIsImh5cGVybGlxdWlkQ2hhaW4iOiJNYWlubmV0IiwidGltZSI6MTc5ODA2ODgzNzMwMn0sInByaW1hcnlfdHlwZSI6Ikh5cGVybGlxdWlkVHJhbnNhY3Rpb246VXNkU2VuZCIsInR5cGVzIjp7IkVJUDcxMkRvbWFpbiI6W3sibmFtZSI6Im5hbWUiLCJ0eXBlIjoic3RyaW5nIn0seyJuYW1lIjoidmVyc2lvbiIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJjaGFpbklkIiwidHlwZSI6InVpbnQyNTYifSx7Im5hbWUiOiJ2ZXJpZnlpbmdDb250cmFjdCIsInR5cGUiOiJhZGRyZXNzIn1dLCJIeXBlcmxpcXVpZFRyYW5zYWN0aW9uOlVzZFNlbmQiOlt7Im5hbWUiOiJoeXBlcmxpcXVpZENoYWluIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImRlc3RpbmF0aW9uIiwidHlwZSI6InN0cmluZyJ9LHsibmFtZSI6ImFtb3VudCIsInR5cGUiOiJzdHJpbmcifSx7Im5hbWUiOiJ0aW1lIiwidHlwZSI6InVpbnQ2NCJ9XX19fX0sImhlYWRlcnMiOnsicHJpdnktYXBwLWlkIjoiYXBwLWRlLXBydWViYSJ9LCJtZXRob2QiOiJQT1NUIiwidXJsIjoiaHR0cHM6Ly9hcGkucHJpdnkuaW8vdjEvd2FsbGV0cy9wdzFhYmNkZWZnaGlqa2xtbm9wL3JwYyIsInZlcnNpb24iOjF9"
+   }
+  ],
+  "new_market": {
+   "token_id": "1057050572422219823477569666247480713057588025929956420946306969536668111872",
+   "condition_id": "0x025644f8d9211deb4511682cc8eddcaa8a001e00000000000000000000001400",
+   "buy": {
+    "typed_data": {
+     "domain": {
+      "chainId": 137,
+      "name": "Polymarket CTF Exchange",
+      "verifyingContract": "0xe3333700cA9d93003F00f0F71f8515005F6c00Aa",
+      "version": "3"
+     },
+     "message": {
+      "chainId": 137,
+      "contents": {
+       "builder": "0x98dd9cb03ac46854c3b36e3c005cf68d2323780591dc1806962c509df23e4e90",
+       "maker": "0x26aa220e32c2051dd61821bcd99388cb2e5b358b",
+       "makerAmount": "10000000",
+       "metadata": "0x0000000000000000000000000000000000000000000000000000000000000000",
+       "salt": "5200011506373765",
+       "side": 0,
+       "signatureType": 3,
+       "signer": "0x26aa220e32c2051dd61821bcd99388cb2e5b358b",
+       "takerAmount": "20000000",
+       "timestamp": "1798068837302",
+       "tokenId": "1057050572422219823477569666247480713057588025929956420946306969536668111872"
+      },
+      "name": "DepositWallet",
+      "salt": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "verifyingContract": "0x26aa220e32c2051dd61821bcd99388cb2e5b358b",
+      "version": "1"
+     },
+     "primaryType": "TypedDataSign",
+     "types": {
+      "EIP712Domain": [
+       {
+        "name": "name",
+        "type": "string"
+       },
+       {
+        "name": "version",
+        "type": "string"
+       },
+       {
+        "name": "chainId",
+        "type": "uint256"
+       },
+       {
+        "name": "verifyingContract",
+        "type": "address"
+       }
+      ],
+      "Order": [
+       {
+        "name": "salt",
+        "type": "uint256"
+       },
+       {
+        "name": "maker",
+        "type": "address"
+       },
+       {
+        "name": "signer",
+        "type": "address"
+       },
+       {
+        "name": "tokenId",
+        "type": "uint256"
+       },
+       {
+        "name": "makerAmount",
+        "type": "uint256"
+       },
+       {
+        "name": "takerAmount",
+        "type": "uint256"
+       },
+       {
+        "name": "side",
+        "type": "uint8"
+       },
+       {
+        "name": "signatureType",
+        "type": "uint8"
+       },
+       {
+        "name": "timestamp",
+        "type": "uint256"
+       },
+       {
+        "name": "metadata",
+        "type": "bytes32"
+       },
+       {
+        "name": "builder",
+        "type": "bytes32"
+       }
+      ],
+      "TypedDataSign": [
+       {
+        "name": "contents",
+        "type": "Order"
+       },
+       {
+        "name": "name",
+        "type": "string"
+       },
+       {
+        "name": "version",
+        "type": "string"
+       },
+       {
+        "name": "chainId",
+        "type": "uint256"
+       },
+       {
+        "name": "verifyingContract",
+        "type": "address"
+       },
+       {
+        "name": "salt",
+        "type": "bytes32"
+       }
+      ]
+     }
+    }
+   },
+   "buy_with_max_spend": {
+    "typed_data": {
+     "domain": {
+      "chainId": 137,
+      "name": "Polymarket CTF Exchange",
+      "verifyingContract": "0xe3333700cA9d93003F00f0F71f8515005F6c00Aa",
+      "version": "3"
+     },
+     "message": {
+      "chainId": 137,
+      "contents": {
+       "builder": "0x98dd9cb03ac46854c3b36e3c005cf68d2323780591dc1806962c509df23e4e90",
+       "maker": "0x26aa220e32c2051dd61821bcd99388cb2e5b358b",
+       "makerAmount": "9850000",
+       "metadata": "0x0000000000000000000000000000000000000000000000000000000000000000",
+       "salt": "5728727727013797",
+       "side": 0,
+       "signatureType": 3,
+       "signer": "0x26aa220e32c2051dd61821bcd99388cb2e5b358b",
+       "takerAmount": "19700000",
+       "timestamp": "1798068837302",
+       "tokenId": "1057050572422219823477569666247480713057588025929956420946306969536668111872"
+      },
+      "name": "DepositWallet",
+      "salt": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "verifyingContract": "0x26aa220e32c2051dd61821bcd99388cb2e5b358b",
+      "version": "1"
+     },
+     "primaryType": "TypedDataSign",
+     "types": {
+      "EIP712Domain": [
+       {
+        "name": "name",
+        "type": "string"
+       },
+       {
+        "name": "version",
+        "type": "string"
+       },
+       {
+        "name": "chainId",
+        "type": "uint256"
+       },
+       {
+        "name": "verifyingContract",
+        "type": "address"
+       }
+      ],
+      "Order": [
+       {
+        "name": "salt",
+        "type": "uint256"
+       },
+       {
+        "name": "maker",
+        "type": "address"
+       },
+       {
+        "name": "signer",
+        "type": "address"
+       },
+       {
+        "name": "tokenId",
+        "type": "uint256"
+       },
+       {
+        "name": "makerAmount",
+        "type": "uint256"
+       },
+       {
+        "name": "takerAmount",
+        "type": "uint256"
+       },
+       {
+        "name": "side",
+        "type": "uint8"
+       },
+       {
+        "name": "signatureType",
+        "type": "uint8"
+       },
+       {
+        "name": "timestamp",
+        "type": "uint256"
+       },
+       {
+        "name": "metadata",
+        "type": "bytes32"
+       },
+       {
+        "name": "builder",
+        "type": "bytes32"
+       }
+      ],
+      "TypedDataSign": [
+       {
+        "name": "contents",
+        "type": "Order"
+       },
+       {
+        "name": "name",
+        "type": "string"
+       },
+       {
+        "name": "version",
+        "type": "string"
+       },
+       {
+        "name": "chainId",
+        "type": "uint256"
+       },
+       {
+        "name": "verifyingContract",
+        "type": "address"
+       },
+       {
+        "name": "salt",
+        "type": "bytes32"
+       }
+      ]
+     }
+    }
+   },
+   "sell": {
+    "typed_data": {
+     "domain": {
+      "chainId": 137,
+      "name": "Polymarket CTF Exchange",
+      "verifyingContract": "0xe3333700cA9d93003F00f0F71f8515005F6c00Aa",
+      "version": "3"
+     },
+     "message": {
+      "chainId": 137,
+      "contents": {
+       "builder": "0x98dd9cb03ac46854c3b36e3c005cf68d2323780591dc1806962c509df23e4e90",
+       "maker": "0x26aa220e32c2051dd61821bcd99388cb2e5b358b",
+       "makerAmount": "12500000",
+       "metadata": "0x0000000000000000000000000000000000000000000000000000000000000000",
+       "salt": "2330427180826897",
+       "side": 1,
+       "signatureType": 3,
+       "signer": "0x26aa220e32c2051dd61821bcd99388cb2e5b358b",
+       "takerAmount": "6250000",
+       "timestamp": "1798068837302",
+       "tokenId": "1057050572422219823477569666247480713057588025929956420946306969536668111872"
+      },
+      "name": "DepositWallet",
+      "salt": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "verifyingContract": "0x26aa220e32c2051dd61821bcd99388cb2e5b358b",
+      "version": "1"
+     },
+     "primaryType": "TypedDataSign",
+     "types": {
+      "EIP712Domain": [
+       {
+        "name": "name",
+        "type": "string"
+       },
+       {
+        "name": "version",
+        "type": "string"
+       },
+       {
+        "name": "chainId",
+        "type": "uint256"
+       },
+       {
+        "name": "verifyingContract",
+        "type": "address"
+       }
+      ],
+      "Order": [
+       {
+        "name": "salt",
+        "type": "uint256"
+       },
+       {
+        "name": "maker",
+        "type": "address"
+       },
+       {
+        "name": "signer",
+        "type": "address"
+       },
+       {
+        "name": "tokenId",
+        "type": "uint256"
+       },
+       {
+        "name": "makerAmount",
+        "type": "uint256"
+       },
+       {
+        "name": "takerAmount",
+        "type": "uint256"
+       },
+       {
+        "name": "side",
+        "type": "uint8"
+       },
+       {
+        "name": "signatureType",
+        "type": "uint8"
+       },
+       {
+        "name": "timestamp",
+        "type": "uint256"
+       },
+       {
+        "name": "metadata",
+        "type": "bytes32"
+       },
+       {
+        "name": "builder",
+        "type": "bytes32"
+       }
+      ],
+      "TypedDataSign": [
+       {
+        "name": "contents",
+        "type": "Order"
+       },
+       {
+        "name": "name",
+        "type": "string"
+       },
+       {
+        "name": "version",
+        "type": "string"
+       },
+       {
+        "name": "chainId",
+        "type": "uint256"
+       },
+       {
+        "name": "verifyingContract",
+        "type": "address"
+       },
+       {
+        "name": "salt",
+        "type": "bytes32"
+       }
+      ]
+     }
+    }
+   },
+   "redeem": {
+    "typed_data": {
+     "domain": {
+      "name": "DepositWallet",
+      "version": "1",
+      "chainId": 137,
+      "verifyingContract": "0x26aa220e32c2051dd61821bcd99388cb2e5b358b"
+     },
+     "types": {
+      "Call": [
+       {
+        "name": "target",
+        "type": "address"
+       },
+       {
+        "name": "value",
+        "type": "uint256"
+       },
+       {
+        "name": "data",
+        "type": "bytes"
+       }
+      ],
+      "Batch": [
+       {
+        "name": "wallet",
+        "type": "address"
+       },
+       {
+        "name": "nonce",
+        "type": "uint256"
+       },
+       {
+        "name": "deadline",
+        "type": "uint256"
+       },
+       {
+        "name": "calls",
+        "type": "Call[]"
+       }
+      ]
+     },
+     "primaryType": "Batch",
+     "message": {
+      "wallet": "0x26aa220e32c2051dd61821bcd99388cb2e5b358b",
+      "nonce": "4",
+      "deadline": "1798070637",
+      "calls": [
+       {
+        "target": "0x4D97DCd97eC945f40cF65F87097ACe5EA0476045",
+        "value": "0",
+        "data": "0xa22cb465000000000000000000000000ada100db00ca00073811820692005400218fce1f0000000000000000000000000000000000000000000000000000000000000001"
+       },
+       {
+        "target": "0xAdA100Db00Ca00073811820692005400218FcE1f",
+        "value": "0",
+        "data": "0x01b7037c000000000000000000000000c011a7e12a19f7b1f670d46f03b03f3342e82dfb0000000000000000000000000000000000000000000000000000000000000000afefe6fc14ffb9bd92f2ad0578696345ed3484a566d393c16e717ccdc67c68ec0000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       },
+       {
+        "target": "0x006F54F7f9A22e0000CC2AB60031000000ae9fEF",
+        "value": "0",
+        "data": "0xa22cb46500000000000000000000000012121212006e4cd160d18e3f00711da5c33726000000000000000000000000000000000000000000000000000000000000000001"
+       },
+       {
+        "target": "0x12121212006e4CD160D18e3f00711DA5c3372600",
+        "value": "0",
+        "data": "0xd217a3cc025644f8d9211deb4511682cc8eddcaa8a001e0000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bc614e"
+       }
+      ]
+     }
+    }
+   },
+   "redeem_positions": [
+    {
+     "token_id": "44442174423255410949283280038699708627678172869731971445934228685080227158529",
+     "condition_id": "0xafefe6fc14ffb9bd92f2ad0578696345ed3484a566d393c16e717ccdc67c68ec",
+     "shares": 20
+    },
+    {
+     "token_id": "1057050572422219823477569666247480713057588025929956420946306969536668111872",
+     "condition_id": "0x025644f8d9211deb4511682cc8eddcaa8a001e00000000000000000000001400",
+     "shares": 12.3456
+    }
+   ]
+  }
  }
 }

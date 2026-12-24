@@ -34,11 +34,13 @@ async function main() {
   const market = "BTC";
   const { asset, szDecimals, mid } = await marketFromHyperliquid(market);
   // One object for both sides: what is requested is what is checked. The Terminal's market orders accept up to 1.5% from
-  // mid; 2% leaves room for the price to move while you prepare. Tighten it if you prefer a refusal.
+  // mid; 2% leaves room for the price to move while you prepare. Tighten it if you prefer a refusal. `mid_price` is what
+  // tells a price that fills from one that never will.
   const asked: AskedOrder = {
     asset, sz_decimals: szDecimals, side: "buy", type: "market",
     size: Math.ceil((15 / mid) * 10 ** szDecimals) / 10 ** szDecimals,
     worst_price: mid * 1.02,
+    mid_price: mid,
     sl: Math.round(mid * 0.95), tp: Math.round(mid * 1.05),
   };
   const prep = await call<{ order_id: string; mode: string; actions: Parameters<typeof checkOrder>[1] }>("POST", "/orders/prepare", {

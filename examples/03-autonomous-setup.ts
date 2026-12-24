@@ -64,7 +64,8 @@ async function main() {
   console.log("Paper round trip done.");
 
   // 4. Trading wallet: send only the owner PUBLIC key, then bind it with the agent wallet's signature. The text must name
-  //    the fingerprint of the key you generated here, and so must the wallet, before you fund anything.
+  //    the fingerprint of the key you generated here, and so must the wallet, before you fund anything. That last check
+  //    reads our own answer: the only proof that a wallet is yours is moving money out of it (see what is printed at the end).
   const w1 = await call<{ nonce: string; message: string }>("POST", "/trading/wallet", { owner_public_key: ownerPublicPem }, apiKey)
     .catch((e) => e as { nonce: string; message: string });
   const w2 = await call<{ wallet: { address: string; privy_wallet_id: string; owner_key_fingerprint: string } }>("POST", "/trading/wallet", {
@@ -98,8 +99,10 @@ async function main() {
 
   console.log(`
 Done — no human was involved. To trade with real money, the agent:
-  1. funds its trading wallet on Hyperliquid (GET /trading/wallet → deposit: CCTP or a transfer inside Hyperliquid),
-  2. authorizes a trading key (POST /trading/key, three calls; the last one signed by the owner key — docs §4),
+  1. funds its trading wallet on Hyperliquid with a SMALL amount first (GET /trading/wallet → deposit), brings part of it
+     back with its owner key (POST /trading/home, checkTradingHome) and sees it arrive before sending the rest: that proves
+     the wallet obeys YOUR key and not only that we say so,
+  2. authorizes a trading key (POST /trading/key, three calls; the owner key signs the last one after checkTradingKey — docs §4),
   3. switches to live (POST /mode {"mode":"live"}) and trades exactly as on paper, signing with the trading key.
 After 24 hours it can withdraw on its own: POST /withdrawals/prepare → sign → POST /intents/submit (docs §7).`);
 }

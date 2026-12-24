@@ -34,6 +34,14 @@ export async function signOperation(asked: Asked, steps: Step[], mine: Mine, own
   return out;
 }
 
+/** What your HLP position is worth, straight from Hyperliquid: "all" means nothing if the one answering says how much it is. */
+async function hlpValue(wallet: string): Promise<number> {
+  const HLP = "0xdfc24b077bc1425ad1dea75bcb6f8158e10df303";
+  const r = await fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "userVaultEquities", user: wallet }) });
+  const vaults = (await r.json()) as Array<{ vaultAddress: string; equity: string }>;
+  return Number(vaults.find((v) => v.vaultAddress.toLowerCase() === HLP)?.equity ?? 0);
+}
+
 async function main() {
   const apiKey = process.env.VD_API_KEY;
   const ownerKeyPem = process.env.OWNER_KEY_PEM;
@@ -47,7 +55,10 @@ async function main() {
   };
 
   // Example: withdraw your whole HLP position back to your trading wallet (an exit: works even while paused).
-  const asked: Asked = { op: "hlp_withdraw", all: true };
+  // Its value moves all the time: 2% under what Hyperliquid says now is the least this agent signs as "all".
+  const value = await hlpValue(mine.tradingWallet);
+  if (!(value > 0)) throw new Error("Hyperliquid shows nothing of yours in HLP.");
+  const asked: Asked = { op: "hlp_withdraw", all: true, at_least_usd: value * 0.98 };
   const op = await call<{ operation_id: string; summary: unknown; signatures_needed: Step[] }>("POST", "/earn/hlp/withdraw", { all: true }, apiKey);
   console.log("Prepared:", op.summary);
   const signatures = await signOperation(asked, op.signatures_needed, mine, ownerKeyPem, tradingKey);
