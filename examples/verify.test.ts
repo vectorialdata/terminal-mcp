@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { decodeFunctionData, encodeFunctionData, hashTypedData, parseAbi, type Hex } from "viem";
-import { agentTypedData, bridgeQuestion, canonical, checkCancel, checkOperation, checkOrder, checkPredictionOrder, checkPredictionsBatch, checkPredictionsExit, checkProtection, checkText, checkTradingHome, checkTradingKey, checkWithdrawal, polymarketDepositWallet, Refused, type Asked, type AskedExit, type AskedOrder, type AskedPrediction, type Mine, type Step } from "./verify.js";
+import { agentTypedData, bridgeQuestion, canonical, checkCancel, checkOperation, checkOrder, checkPredictionOrder, checkPredictionsBatch, checkPredictionsExit, checkProtection, checkText, checkTradingHome, checkTradingKey, checkWithdrawal, polymarketDepositWallet, readTradingAction, Refused, type Asked, type AskedExit, type AskedOrder, type AskedPrediction, type Mine, type Step } from "./verify.js";
 
 type Obj = Record<string, any>;
 const data = JSON.parse(readFileSync(new URL("./fixtures/prepared.json", import.meta.url), "utf8")) as {
@@ -541,6 +541,11 @@ describe("a signature of your trading key that outlives its moment", () => {
     refused(() => checkOrder(order.asked, order.actions.map((a, i) => (i === last ? { ...step, expires_after: step.expires_after - 1 } : a)) as never, order.now), /typed_data/);
     // The hash the Terminal made for this same action before expiries existed (nothing after the nonce but "no vault").
     refused(() => checkOrder(order.asked, order.actions.map((a, i) => (i === last ? { ...step, typed_data: { ...step.typed_data, message: { source: "a", connectionId: WITHOUT_EXPIRY } } } : a)) as never, order.now), /typed_data/);
+  });
+  it("an action read apart, without a door of its own", () => {
+    const step = order.actions[0]!;
+    assert.equal(readTradingAction(told(step, order.now + 9 * 60_000) as never, order.now).action.type, "updateLeverage");
+    for (const at of [undefined, order.now - 1, order.now + 9 * 60_000 + 1]) refused(() => readTradingAction(told(step, at) as never, order.now), /expires_after/);
   });
   it("a leverage change, a protection and a cancel expire too", () => {
     refused(() => checkOrder(order.asked, [told(order.actions[0]!, undefined), order.actions[last]] as never, order.now), /expires_after/);
