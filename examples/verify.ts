@@ -18,7 +18,7 @@ import { createHash } from "node:crypto";
 import { concat, decodeFunctionData, encodeAbiParameters, encodeFunctionData, getCreate2Address, keccak256, pad, parseAbi, toHex, type Hex } from "viem";
 
 /** Compare it with the one in github.com/vectorialdata/terminal-mcp: if yours is older, replace the file. */
-export const VERIFY_VERSION = "2026-12-23.4";
+export const VERIFY_VERSION = "2026-12-23.5";
 
 // ─── WHAT YOU KNOW ──────────────────────────────────────────────────────────
 
@@ -138,6 +138,11 @@ const CCTP_HYPERCORE_FORWARDER = "0xb21d281dedb17ae5b501f6aa8256fe38c4e45757";
 const CCTP_DOMAIN_HYPEREVM = 19;
 const CCTP_DOMAIN_BASE = 6;
 const CCTP_FAST_FINALITY = 1000;
+/** The most Circle may keep from Base to Hyperliquid, in USDC. In December 2026 it asks $0.25 to deliver, which moves with
+ *  HyperEVM's gas, plus 0.013% of the amount. Read it yourself:
+ *  iris-api.circle.com/v2/burn/USDC/fees/6/19?forward=true&hyperCoreDeposit=true (`forwardFee.high`, in millionths, and
+ *  `minimumFee`, in basis points). Over this, wait for the gas to come down. */
+const CIRCLE_FEE = { delivery: 0.5, rate: 0.0002 } as const;
 const HLP_VAULT = "0xdfc24b077bc1425ad1dea75bcb6f8158e10df303";
 const HYPE_SPOT_ASSET = 10_107; // 10000 + spot pair index 107 (HYPE/USDC)
 const HYPE_SZ_DECIMALS = 2;
@@ -400,7 +405,7 @@ function msgpack(x: unknown): number[] {
     if (b.length < 0x100) return [0xd9, b.length, ...b];
     refuse("a long text in the action");
   }
-  if (Array.isArray(x) && x.length < 16) return [0x90 | x.length, ...x.flatMap(msgpack)];
+  if (Array.isArray(x) && x.length < 0x10000) return [...(x.length < 16 ? [0x90 | x.length] : [0xdc, ...bigEndian(x.length, 2)]), ...x.flatMap(msgpack)];
   if (isObj(x) && Object.keys(x).length < 16) return [0x80 | Object.keys(x).length, ...Object.entries(x).flatMap(([k, v]) => [...msgpack(k), ...msgpack(v)])];
   refuse("something in the action that this signer does not read");
 }
@@ -425,12 +430,18 @@ export function agentTypedData(action: Obj, nonce: number, expiresAfter: number)
   return { domain: EXCHANGE_DOMAIN, types: AGENT_TYPES, primaryType: "Agent", message: { source: "a", connectionId } };
 }
 
+/** Hyperliquid writes the addresses of an action in lowercase before it hashes it. With a capital, your signature would be
+ *  another key's and the action would never land, while you believe your stop is there. */
+function hashedAddress(x: unknown, what: string): string {
+  if (typeof x !== "string" || !/^0x[0-9a-f]{40}$/.test(x)) refuse(`${what} is ${String(x)}, not an address in lowercase: Hyperliquid would hash it differently`);
+  return x;
+}
 /** The action, rebuilt key by key in the order Hyperliquid hashes it. Unknown actions and unknown keys are refused. */
 function rebuildAction(x: unknown): Obj {
   const type = isObj(x) ? x.type : undefined;
   if (type === "vaultTransfer") {
     const a = exact(x, "vaultTransfer", ["type", "vaultAddress", "isDeposit", "usd"]);
-    return { type, vaultAddress: a.vaultAddress, isDeposit: a.isDeposit, usd: a.usd };
+    return { type, vaultAddress: hashedAddress(a.vaultAddress, "vaultAddress"), isDeposit: a.isDeposit, usd: a.usd };
   }
   if (type === "updateLeverage") {
     const a = exact(x, "updateLeverage", ["type", "asset", "isCross", "leverage"]);
@@ -446,11 +457,12 @@ function rebuildAction(x: unknown): Obj {
     if (!Array.isArray(a.orders)) refuse("orders is not a list");
     const orders = a.orders.map((o) => {
       const y = exact(o, "order", ["a", "b", "p", "s", "r", "t"], ["c"]);
+      if (!isTag(y.c)) refuse("order id (cloid): it must be 0x and 32 lowercase hex digits");
       return { a: y.a, b: y.b, p: y.p, s: y.s, r: y.r, t: rebuildKind(y.t), ...(y.c === undefined ? {} : { c: y.c }) };
     });
     if (a.builder === undefined) return { type, orders, grouping: a.grouping };
     const b = exact(a.builder, "builder", ["b", "f"]);
-    return { type, orders, grouping: a.grouping, builder: { b: b.b, f: b.f } };
+    return { type, orders, grouping: a.grouping, builder: { b: hashedAddress(b.b, "builder"), f: b.f } };
   }
   refuse(`Hyperliquid action "${String(type)}"`);
 }
@@ -511,7 +523,7 @@ const ENTRY_FEE = { hlp: 0.0055, stake: 0.0025 } as const;
 function builderOk(builder: unknown, kind: keyof typeof MAX_BUILDER_FEE): void {
   if (builder === undefined) return;
   const b = builder as Obj;
-  same(String(b.b).toLowerCase(), TERMINAL_BUILDER, "builder");
+  same(b.b, TERMINAL_BUILDER, "builder");
   atMost(integer(b.f, "builder fee"), MAX_BUILDER_FEE[kind], "builder fee");
 }
 
@@ -546,7 +558,7 @@ function planOf(asked: Asked, mine: Mine): Expected[] {
       const vault: Expected = {
         name: "vaultTransfer",
         check: (m) => {
-          same([String(m.vaultAddress).toLowerCase(), m.isDeposit], [HLP_VAULT, isDeposit], "vault and direction");
+          same([m.vaultAddress, m.isDeposit], [HLP_VAULT, isDeposit], "vault and direction");
           within(integer(m.usd, "usd") / 1e6, want, "HLP amount");
         },
       };
@@ -628,8 +640,11 @@ function planOf(asked: Asked, mine: Mine): Expected[] {
           same([domain, mintRecipient, destinationCaller], [CCTP_DOMAIN_HYPEREVM, bytes32(CCTP_HYPERCORE_FORWARDER), bytes32(CCTP_HYPERCORE_FORWARDER)], "chain, mintRecipient and destinationCaller (Circle's forwarder)");
           same([burnToken, finality], [BASE_USDC, CCTP_FAST_FINALITY], "burnToken (USDC) and finality");
           same(hookData, hook, "hookData (it credits YOUR trading wallet)");
-          // Circle keeps this fee whole and delivers with it: under its published $0.20 the USDC is burned here and waits there.
-          within(Number(maxFee as bigint) / 1e6, { min: 0.2, max: Math.max(0.5, usd * 0.005) }, "Circle's fee");
+          // Circle keeps this fee whole, so what you sign is what you pay: a loose ceiling here would be the price. Under $0.20
+          // the USDC is burned here and waits there.
+          const fee = Number(maxFee as bigint) / 1e6, most = CIRCLE_FEE.delivery + usd * CIRCLE_FEE.rate;
+          if (fee > most * (1 + EPS)) refuse(`Circle's fee is ${fee}, above the ${most} this file accepts for ${usd} USDC. If the network is expensive right now, wait and prepare it again`);
+          within(fee, { min: 0.2, max: most }, "Circle's fee");
         } }];
       }
       refuse(`route ${route}: this signer does not cover it`);

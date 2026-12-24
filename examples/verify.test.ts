@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { decodeFunctionData, encodeFunctionData, hashTypedData, parseAbi, type Hex } from "viem";
+import { decodeFunctionData, encodeFunctionData, getAddress, hashTypedData, parseAbi, type Hex } from "viem";
 import { agentTypedData, bridgeQuestion, canonical, checkCancel, checkOperation, checkOrder, checkPredictionOrder, checkPredictionsBatch, checkPredictionsExit, checkProtection, checkText, checkTradingHome, checkTradingKey, checkWithdrawal, polymarketDepositWallet, readTradingAction, Refused, type Asked, type AskedExit, type AskedOrder, type AskedPrediction, type Mine, type Step } from "./verify.js";
 
 type Obj = Record<string, any>;
@@ -642,15 +642,40 @@ describe("a signature that does nothing while you believe it did", () => {
     const o = op("HLP withdraw all");
     refused(() => checkOperation({ op: "hlp_withdraw", all: true } as never, o.steps, mine, o.now), /at_least_usd/);
   });
-  it("a Circle fee too small to deliver: the USDC would be burned and wait", () => {
+  it("a Circle fee too small to deliver, or far above what Circle asks: it keeps it whole", () => {
     const o = op("earn_usdc to perps, all");
-    const fee = (v: bigint) => [tamper(o.steps[0]!, (req) => {
+    const move = (usd: number, fee: number) => () => checkOperation({ op: "move", from: "earn_usdc", to: "perps", amount_usd: usd }, [tamper(o.steps[0]!, (req) => {
       const tx = req.body.params.transaction;
       const args = [...decodeFunctionData({ abi: CCTP, data: tx.data as Hex }).args] as unknown[];
-      args[5] = v;
+      [args[0], args[5]] = [BigInt(Math.round(usd * 1e6)), BigInt(Math.round(fee * 1e6))];
       tx.data = encodeFunctionData({ abi: CCTP, functionName: "depositForBurnWithHook", args: args as never });
-    })];
-    for (const v of [0n, 1n, 190_000n]) refused(() => checkOperation(o.asked, fee(v), mine, o.now), /Circle's fee/);
+    })], mine, o.now);
+    for (const usd of [2, 100, 10_000, 250_000]) {
+      // Circle's own answer on 2026-12-23, and the Terminal's when Circle does not answer.
+      for (const delivery of [0.253584, 0.3]) assert.equal(move(usd, delivery + usd * 0.00013)().length, 1);
+      for (const fee of [0, 0.000001, 0.19, 0.51 + usd * 0.0002, 0.51 + usd * 0.005]) refused(move(usd, fee), /Circle's fee/);
+    }
+    refused(move(10_000, 50), /Circle's fee is 50, above the 2\.5 this file accepts/);
+  });
+  it("an address with capitals inside what Hyperliquid hashes: the signature would be another key's", () => {
+    const BUILDER = getAddress("0xea8e8fedb3103af32c991cbd81c759af10c3f5be");
+    const last = order.actions.length - 1;
+    const entry = forge(order.actions[last]!, (a) => { a.builder.b = BUILDER; });
+    refused(() => checkOrder(order.asked, order.actions.map((a, i) => (i === last ? entry : a)) as never, order.now), /builder is .* lowercase/);
+    refused(() => readTradingAction(entry as never, order.now), /lowercase/);
+    // Same rule for the order's own tag (cloid): Hyperliquid hashes it in lowercase too.
+    const tagged = (c: string) => () => readTradingAction(forge(order.actions[last]!, (x) => { x.orders[0].c = c; }) as never, order.now);
+    assert.equal(tagged(`0x${"ab".repeat(16)}`)().action.type, "order");
+    for (const c of [`0x${"AB".repeat(16)}`, `0X${"ab".repeat(16)}`, `0x${"ab".repeat(15)}`]) refused(tagged(c), /cloid.*lowercase/);
+    const stop = { type: "order", orders: [order.actions[last]!.l1_action.orders[1]], grouping: "na" };
+    const asked = { asset: 0, sz_decimals: 5, position_side: "long", size: 0.01, sl: 95_000 } as const;
+    assert.equal(checkProtection(asked, one({ ...stop, builder: { b: BUILDER.toLowerCase(), f: 100 } }), order.now).length, 1);
+    refused(() => checkProtection(asked, one({ ...stop, builder: { b: BUILDER, f: 100 } }), order.now), /lowercase/);
+    for (const name of ["HLP deposit", "HLP withdraw all", "HLP withdraw a part", "sell HYPE"]) {
+      const o = op(name);
+      const steps = o.steps.map((s) => ("l1_action" in s ? (forge(s, (a) => { if (a.vaultAddress) a.vaultAddress = getAddress(a.vaultAddress); else a.builder.b = BUILDER; }) as Step) : s));
+      refused(() => checkOperation(o.asked, steps, mine, o.now), /lowercase/);
+    }
   });
   it("the same idempotency key on two steps, or none", () => {
     const o = op("lend USDC (with its approval)");
@@ -664,6 +689,19 @@ describe("a signature that does nothing while you believe it did", () => {
     for (const ids of [[71], [71, 73], [71, 72, 73], [71, 71]]) refused(() => checkCancel({ asset: 0, order_ids: [71, 72] }, cancel(...ids), order.now));
     refused(() => checkCancel({ asset: 1, order_ids: [71] }, cancel(71), order.now), /another market/);
     refused(() => checkCancel({ asset: 0, order_ids: [71] }, order.actions as never, order.now));
+  });
+  it("a long cancel gets the same hash as Hyperliquid's TypeScript SDK gives it", () => {
+    for (const [n, hash] of [
+      [15, "0x1de61d9b2380a39d2703c58e9e08b3b89f0f025838fdba889110c11a4179f33d"],
+      [16, "0xb3875d3a570ddcf5d7babdd5c986e8f3580df22ab44e8630f98383ddd49ac8b3"],
+      [300, "0xcdb843bffc0af2677eef765dacc0dca8c3f73ff4dfdd821042f2bf019ca7b58f"],
+    ] as const) {
+      const ids = Array.from({ length: n }, (_, i) => 71 + i);
+      const [now, action] = [1_798_000_000_000, { type: "cancel", cancels: ids.map((o) => ({ a: 3, o })) }];
+      const typed_data = agentTypedData(action, now, now + 120_000);
+      assert.equal(typed_data.message.connectionId, hash);
+      assert.equal(checkCancel({ asset: 3, order_ids: ids }, [{ l1_action: action, nonce: now, expires_after: now + 120_000, typed_data }], now).length, 1);
+    }
   });
 });
 
