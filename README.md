@@ -129,7 +129,8 @@ throws.
   `max_spend_usd`), you give the least you accept, from your own numbers: `at_least_usd`, `at_least_hype`, `at_least_size`.
 - Prices are checked against **yours**, from your own source, on both sides: no worse than your limit, and one that can
   fill. A market close priced where nobody buys is a signature that does nothing.
-- Opaque Hyperliquid hashes are recomputed from the readable action. Two steps with the same nonce, or the same idempotency
+- Opaque Hyperliquid hashes are recomputed from the readable action, whose addresses must be in lowercase: Hyperliquid writes
+  them that way before it hashes, so with a capital your order would never land. Two steps with the same nonce, or the same idempotency
   key, are refused: the second would be dropped.
 - **What your trading key signs must expire within minutes** (3 for an order, 9 for an Earn step). The time is inside the
   hash, so nobody can change it. Without it, Hyperliquid takes a signature for about two days: a compromised server could
@@ -138,7 +139,8 @@ throws.
   withdrawals.
 - Polymarket has two kinds of market, in different contracts. The id of the outcome says which, and an order or a collection
   must go to the right one.
-- Our builder fee may not exceed what [/fees](https://terminal.vectorialdata.com/fees) publishes.
+- Our builder fee may not exceed what [/fees](https://terminal.vectorialdata.com/fees) publishes. Circle keeps the whole fee
+  you sign to move USDC from Base to perps, so its ceiling is close to what Circle asks: 50 cents plus 0.02%.
 - Before cash leaves predictions, you ask Polymarket itself who its bridge address pays.
 
 | What you are about to sign | What checks it |
@@ -155,7 +157,7 @@ It is one file with one dependency (viem), made to be copied. `npm test` runs it
 attacks it exists to stop, and [a server that lies in every field](examples/lies.test.ts), upwards and downwards: over
 fifteen thousand lies, each refused or explained in a short list.
 
-> **Copied `verify.ts` or `02-sign-operation.ts` before `VERIFY_VERSION` 2026-12-23.4? Replace it.**
+> **Copied `verify.ts` or `02-sign-operation.ts` before `VERIFY_VERSION` 2026-12-23.5? Replace it.**
 > - `02-sign-operation.ts` before 2026-12-23 did not pin the recipient of a Circle CCTP burn (moving USDC from Base to
 >   perps) and signed trading-key steps without reading them. A compromised server could have used either to take your
 >   agent's money.
@@ -163,6 +165,9 @@ fifteen thousand lies, each refused or explained in a short list.
 >   prices that can never fill. Nobody could take your money with that, but you could believe you were covered, or out.
 > - Up to 2026-12-23.3 it did not know that signatures expire, and it now refuses every step of your trading key: the hash
 >   changed.
+> - Up to 2026-12-23.4 it let Circle's fee from Base to perps reach 0.5% of what you move (Circle would keep it, not us), and
+>   accepted our builder address or the HLP vault in capitals, which makes Hyperliquid drop the order. The Terminal sends
+>   neither.
 >
 > We know of no agent affected.
 

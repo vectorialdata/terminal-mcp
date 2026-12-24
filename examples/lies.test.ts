@@ -26,6 +26,7 @@ const minutes = (l: Lie) => Math.abs(Number(l.now) - Number(l.was)) <= 60_000;
 /** What may arrive different, and why it cannot hurt you. A new entry here needs a reason of this kind. */
 const MAY_DIFFER: Array<{ where: RegExp; path: RegExp; ok?: (l: Lie) => boolean; why: string }> = [
   { where: /./, path: /(^|\.)(nonce|expires_after|time|timestamp|deadline|privy-request-expiry)$/, ok: minutes, why: "the server's clock, inside a window of minutes" },
+  { where: /./, path: /^(?!.*l1_action)/, ok: (l) => /^0x[0-9a-fA-F]+$/.test(String(l.now)) && String(l.now).toLowerCase() === String(l.was).toLowerCase(), why: "the same address in capitals. What you sign is the same, or a text Hyperliquid takes as it came (measured); inside l1_action it does not, and it is refused" },
   { where: /./, path: /privy-app-id$/, ok: (l) => /^[A-Za-z0-9_-]{5,}$/.test(l.now), why: "a name: with another one the wallet provider rejects the request" },
   { where: /./, path: /privy-idempotency-key$/, ok: (l) => /^[A-Za-z0-9_-]{20,}$/.test(l.now), why: "a name: it only has to be there and be new" },
   { where: /order|HYPE/, path: /orders\.0\.c(\.removed)?$/, ok: (l) => l.now === "out" || /^0x[0-9a-f]{32}$/.test(l.now), why: "a name for the order" },
@@ -39,7 +40,7 @@ const MAY_DIFFER: Array<{ where: RegExp; path: RegExp; ok?: (l: Lie) => boolean;
   { where: /\ball\b/, path: /(l1_action\.usd|orders\.0\.s|message\.amount)$/, ok: (l) => Number(l.now) >= { usd: 49_000_000, s: 9.9, amount: 99 }[l.path.split(".").pop() as "usd"]!, why: "all: never under your own floor, and more than you have does not go through" },
   { where: /^HLP withdraw/, path: /l1_action\.usd$/, ok: (l) => near(l.was, 10_000)(l), why: "cut to the cent" },
   { where: /USDC|earn_usdc/, path: /transaction\.data$/, ok: (l) => [["0x6e553f65", 0], ["0xb460af94", 0], ["0x779b432d", 0], ["0xa9059cbb", 1]].some(([call, at]) => word(String(call), Number(at), (now, was) => now <= was && now >= was - 10_000n)(l)), why: "cut to the cent" },
-  { where: /^earn_usdc to perps/, path: /transaction\.data$/, ok: word("0x779b432d", 5, (now) => now >= 200_000n && now <= 500_000n), why: "Circle's fee, between its published minimum and your maximum" },
+  { where: /^earn_usdc to perps/, path: /transaction\.data$/, ok: word("0x779b432d", 5, (now) => now >= 200_000n && now <= 520_000n), why: "Circle's fee: enough to deliver, and at most 50 cents plus 0.02%" },
   { where: /^perps to predictions/, path: /sourceDex$/, ok: (l) => l.now === "" || l.now === "spot", why: "which of your two Hyperliquid pockets it leaves from" },
   { where: /^buy HYPE/, path: /orders\.0\.p$/, ok: near(40.4, 0.4, 0.05), why: "between your own price now and your worst" },
   { where: /^sell/, path: /orders\.0\.p$/, ok: near(39.6, 0.02, 0.4), why: "between your worst and your own price now" },
@@ -65,12 +66,14 @@ const ATTACKER = `0x${"bad0".repeat(10)}`;
 const FACTORS = [0, -1, 1e-6, 0.01, 0.5, 0.9, 0.99, 0.9995, 1.0005, 1.01, 1.1, 2, 100, 1e6];
 const plain = (n: number) => (String(n).includes("e") ? BigInt(Math.round(n)).toString() : String(n));
 
+const capitals = (hex: string) => `0x${hex.slice(2).toUpperCase()}`;
+
 function lieAbout(v: Any): Any[] {
   if (typeof v === "number") return [...FACTORS.map((k) => (Number.isInteger(v) ? Math.round(v * k) : v * k)), v + 1, v - 1, null, String(v), [v]];
   if (typeof v === "boolean") return [!v, null, String(v), 0, 1];
   if (typeof v !== "string") return [null, "x"];
   const other = v.slice(0, -1) + (v.endsWith("1") ? "2" : "1");
-  if (/^0x[0-9a-fA-F]{40}$/.test(v)) return [ATTACKER, `0x${"0".repeat(40)}`, other, null, ""];
+  if (/^0x[0-9a-fA-F]{40}$/.test(v)) return [ATTACKER, `0x${"0".repeat(40)}`, other, capitals(v), null, ""];
   if (/^0x[0-9a-fA-F]{8}([0-9a-fA-F]{64})+$/.test(v)) {
     // A contract call: each of its 32-byte words, and bytes after the last one.
     const words = v.slice(10).match(/.{64}/g)!;
@@ -80,7 +83,7 @@ function lieAbout(v: Any): Any[] {
       return lies.filter((x) => x >= 0n && x < 1n << 256n).map((x) => v.slice(0, 10) + words.map((y, j) => (j === i ? x.toString(16).padStart(64, "0") : y)).join(""));
     })];
   }
-  if (/^0x/.test(v)) return [other, `${v}00`, "0x", ATTACKER, null];
+  if (/^0x/.test(v)) return [other, `${v}00`, "0x", ATTACKER, capitals(v), null];
   if (/^\d+(\.\d+)?$/.test(v)) return [...FACTORS.map((k) => plain(v.length > 15 ? Number(v) * k : Number((Number(v) * k).toPrecision(12)))), ...FACTORS.map((k) => plain(Number((Number(v) * k).toPrecision(3)))), plain(Number(v) + 1), plain(Number((Number(v) + 0.01).toFixed(6))), plain(Number((Number(v) - 0.01).toFixed(6))), ` ${v}`, `${v}0`, `0${v}`, "1e3", "", null, Number(v)];
   return ["", "x", `${v} `, v === v.toLowerCase() ? v.toUpperCase() : v.toLowerCase(), null];
 }
